@@ -1,16 +1,6 @@
-⨯ Failed to start server
-Error: listen EADDRINUSE: address already in use 0.0.0.0:3100
-    at Server.setupListenHandle [as _listen2] (node:net:1941:16)
-    at listenInCluster (node:net:1998:12)
-    at Server.listen (node:net:2103:7)
-    at distDir (/home/user/typeform-clone/frontend/node_modules/next/dist/server/lib/start-server.js:490:16)
-    at new Promise (<anonymous>)
-    at startServer (/home/user/typeform-clone/frontend/node_modules/next/dist/server/lib/start-server.js:274:27)
-    at Module.nextStart (/home/user/typeform-clone/frontend/node_modules/next/dist/cli/next-start.js:106:11)
-    at /home/user/typeform-clone/frontend/node_modules/next/dist/bin/next:253:59 {
-  code: 'EADDRINUSE',
-  errno: -98,
-  syscall: 'listen',
-  address: '0.0.0.0',
-  port: 3100
-}
+▲ Next.js 16.5.1
+- Local:         http://localhost:3100
+- Network:       http://192.0.2.2:3100
+✓ Ready in 124ms
+✓ Running next.config.ts took 29ms
+Killed

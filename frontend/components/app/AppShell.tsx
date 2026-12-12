@@ -1,5 +1,6 @@
 "use client";
 
+import { PageLoader } from "@/components/ui/PageLoader";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useStore } from "@/lib/store";
@@ -25,7 +26,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     else if (status === "ready" && user && !user.onboardingCompletedAt) router.replace("/onboarding");
   }, [status, user, router]);
 
-  if (status !== "ready" || !user || !user.onboardingCompletedAt) return <div className="min-h-screen bg-paper" />;
+  if (status !== "ready" || !user || !user.onboardingCompletedAt) return <PageLoader />;
 
   if (path === "/forms/create")
     return (

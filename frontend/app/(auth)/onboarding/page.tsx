@@ -1,5 +1,6 @@
 "use client";
 
+import { PageLoader } from "@/components/ui/PageLoader";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Briefcase, GraduationCap, User as UserIcon } from "lucide-react";
@@ -52,7 +53,7 @@ export default function Onboarding() {
   // resume where the account left off (terms already accepted, e.g. after closing the tab)
   const step = picked === "consent" && user?.termsAcceptedAt ? "purpose" : picked;
 
-  if (!user) return <div className="min-h-screen bg-paper" />;
+  if (!user) return <PageLoader />;
 
   const run = async (fn: () => Promise<void>) => {
     setErr("");

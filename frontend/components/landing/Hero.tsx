@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Mic, Send } from "lucide-react";
+import { useStartHref } from "@/lib/useAuthHref";
 
 const PROMPT = "Build a lead generation form for my business, FitCo ";
 
@@ -63,6 +64,7 @@ function SignatureCard() {
 }
 
 export function Hero() {
+  const startHref = useStartHref();
   const cards = [<TypingCard key="a" />, <ChoicesCard key="b" />, <SignatureCard key="c" />];
   return (
     <section className="relative overflow-hidden bg-night px-6 pb-24 pt-10 text-white md:px-12 md:pt-16">
@@ -78,7 +80,7 @@ export function Hero() {
           Collect, analyze, and <span className="text-orchid">act on customer data</span> with the complete platform for AI forms &amp; workflows.
         </motion.p>
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.45 }}>
-          <Link href="/signup" className="mt-9 inline-block rounded-xl bg-white px-8 py-4 text-[17px] font-medium text-night transition hover:-translate-y-0.5 hover:shadow-[0_10px_40px_-10px_rgba(228,189,247,.7)]">Get started—it&apos;s free</Link>
+          <Link href={startHref} className="mt-9 inline-block rounded-xl bg-white px-8 py-4 text-[17px] font-medium text-night transition hover:-translate-y-0.5 hover:shadow-[0_10px_40px_-10px_rgba(228,189,247,.7)]">Get started—it&apos;s free</Link>
         </motion.div>
 
         <div className="mt-20 grid gap-5 text-left md:grid-cols-3">

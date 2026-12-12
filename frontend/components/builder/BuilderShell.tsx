@@ -1,5 +1,6 @@
 "use client";
 
+import { PageLoader } from "@/components/ui/PageLoader";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -25,7 +26,7 @@ export function BuilderShell({ children }: { children: React.ReactNode }) {
     else if (status === "ready" && user && !user.onboardingCompletedAt) router.replace("/onboarding");
   }, [status, user, router]);
 
-  if (status !== "ready") return <div className="min-h-screen bg-paper" />;
+  if (status !== "ready") return <PageLoader />;
   if (!form)
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-paper">

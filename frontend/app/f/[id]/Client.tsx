@@ -1,5 +1,6 @@
 "use client";
 
+import { PageLoader } from "@/components/ui/PageLoader";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { useStore } from "@/lib/store";
@@ -57,7 +58,7 @@ export default function PublicFormClient() {
     }
   }, [pub, preview, id]);
 
-  if (!settled || (preview && status === "booting")) return <div className="h-screen bg-paper" />;
+  if (!settled || (preview && status === "booting")) return <PageLoader />;
   if (!form)
     return (
       <div className="flex h-screen flex-col items-center justify-center gap-2 bg-paper px-6 text-center">
