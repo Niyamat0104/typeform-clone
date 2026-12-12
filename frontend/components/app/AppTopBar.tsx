@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Building2, ChevronDown, LayoutGrid, LogOut, Moon, Palette, Sun, UserRound } from "lucide-react";
+import { Building2, ChevronDown, LayoutGrid, LogOut, Moon, Palette, Sparkles, Sun, UserRound } from "lucide-react";
 import { useColorMode } from "@/lib/colorMode";
 import { useStore } from "@/lib/store";
 import { Logo } from "@/components/landing/Logo";
@@ -23,7 +23,7 @@ function Menu({ open, onClose, children, align = "left", wide }: { open: boolean
 const item = "flex w-full items-center gap-3 px-4 py-2.5 text-left text-[14px] hover:bg-lilac";
 
 /** Top bar: logo and organization on the left; shortcuts, plans and the account menu on the right. */
-export function AppTopBar() {
+export function AppTopBar({ aiOpen = false, onOpenAi }: { aiOpen?: boolean; onOpenAi?: () => void }) {
   const router = useRouter();
   const user = useStore((s) => s.user);
   const org = useStore((s) => s.org);
@@ -37,7 +37,7 @@ export function AppTopBar() {
   return (
     <header className="sticky top-0 z-40 flex h-16 items-center justify-between bg-surface px-4 text-ink md:px-6">
       <div className="flex items-center gap-3">
-        <Link href="/forms" aria-label="Home"><Logo className="scale-90 text-ink" /></Link>
+        <Link href="/forms" aria-label="Home" className={aiOpen ? "2xl:hidden" : ""}><Logo className="scale-90 text-ink" /></Link>
         <div className="relative">
           <button onClick={() => setOrgMenu((v) => !v)} aria-haspopup="menu" aria-expanded={orgMenu} className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-paper">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-orchid text-[13px] font-semibold text-aubergine">{org.name.charAt(0).toUpperCase()}</span>
@@ -61,6 +61,7 @@ export function AppTopBar() {
       </div>
 
       <nav className="flex items-center gap-1 text-[14px]" aria-label="Shortcuts">
+        {!aiOpen && onOpenAi && <button onClick={onOpenAi} className="hidden items-center gap-1.5 rounded-lg px-3 py-1.5 hover:bg-paper 2xl:flex"><Sparkles size={16} /> Askly AI</button>}
         <Link href="/automations" className="hidden items-center gap-1.5 rounded-lg px-3 py-1.5 hover:bg-paper md:flex"><LayoutGrid size={16} /> Integrations</Link>
         <Link href="/settings/organization#brand-kit" className="hidden items-center gap-1.5 rounded-lg px-3 py-1.5 hover:bg-paper md:flex"><Palette size={16} /> Brand kit</Link>
                 <div className="relative">

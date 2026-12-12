@@ -61,7 +61,7 @@ export function makeField(type: FieldType, title?: string): Field {
     id: uid("f"),
     type,
     title: title ?? defaultTitle(type),
-    required: false,
+    required: type !== "statement",
   };
   switch (type) {
     case "multiple_choice":

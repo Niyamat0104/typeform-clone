@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { ArrowUp, ChevronUp, Folder, Plus, Pencil, Search, Sparkles, Trash2 } from "lucide-react";
+import { ChevronUp, Folder, Plus, Pencil, Search, Trash2 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { Button, Modal, cn, inputCls } from "@/components/ui/ui";
 
@@ -13,7 +13,6 @@ export function WorkspaceRail({ q, setQ }: { q: string; setQ: (v: string) => voi
   const { workspaces, activeWorkspaceId, setActiveWorkspace, addWorkspace, renameWorkspace, deleteWorkspace, forms, responses } = useStore();
   const [modal, setModal] = useState<{ id?: string; name: string } | null>(null);
   const [open, setOpen] = useState(true);
-  const [ask, setAsk] = useState("");
 
   const perWorkspace = useMemo(() => {
     const m: Record<string, number> = {};
@@ -21,8 +20,6 @@ export function WorkspaceRail({ q, setQ }: { q: string; setQ: (v: string) => voi
     return m;
   }, [forms]);
   const collected = useMemo(() => responses.filter((r) => r.completed).length, [responses]);
-
-  const go = () => { const t = ask.trim(); router.push(t ? `/forms/create?prompt=${encodeURIComponent(t)}` : "/forms/create"); };
 
   return (
     <div className="flex flex-1 flex-col">
@@ -59,13 +56,10 @@ export function WorkspaceRail({ q, setQ }: { q: string; setQ: (v: string) => voi
       <div className="mt-auto pt-8">
         <div className="rounded-xl px-3 py-3">
           <p className="text-[15px]">Responses collected</p>
-          <p className="mt-2 text-[13px] text-ink/60"><span className="text-[15px] font-medium text-ink">{collected}</span> · no limit</p>
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full w-full rounded-full bg-plum-500/60" /></div>
+          <p className="mt-2 text-[13px] text-ink/60"><span className="text-[15px] font-medium text-ink">{collected}</span> / no limit</p>
+          <Link href="/settings/organization#plans" className="mt-3 inline-block rounded-lg border border-line bg-surface px-3 py-1.5 text-[13px] hover:bg-lilac">Compare plans</Link>
         </div>
-        <form onSubmit={(e) => { e.preventDefault(); go(); }} className="mt-3 flex items-center gap-2 rounded-2xl border border-line bg-surface px-3 py-2.5 shadow-sm">
-          <Sparkles size={16} className="shrink-0 text-plum-600" />
-          <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Ask Askly AI" aria-label="Ask Askly AI to create a form" className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-ink/50" />
-          <button aria-label="Create with AI" className={cn("rounded-lg p-1.5", ask.trim() ? "bg-plum-600 text-white" : "bg-lilac text-plum-600")}><ArrowUp size={15} /></button>
-        </form>
       </div>
 
       <Modal open={!!modal} onClose={() => setModal(null)} title={modal?.id ? "Rename workspace" : "New workspace"} width="max-w-md"

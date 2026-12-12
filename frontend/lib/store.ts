@@ -9,6 +9,7 @@ import type {
 import { uid } from "./id";
 import { newForm } from "./formFactory";
 import { ApiError, api, refreshSession, setAccessToken, setAuthLostHandler } from "./api";
+import { celebratePublish } from "./celebrate";
 
 type Status = "booting" | "anon" | "ready";
 type Prefs = { product: boolean; tips: boolean; newsletter: boolean };
@@ -368,7 +369,12 @@ export const useStore = create<State>()(
           const after = get().forms.find((f) => f.id === id);
           if (!before || !after) return;
           // publishing / unpublishing takes effect right away, everything else is debounced
-          if (before.status !== after.status) void flushForm(id); else scheduleForm(id);
+          if (before.status !== after.status) {
+            void flushForm(id).then(() => {
+              // celebrate only once the server accepted it (a refused publish falls back to draft)
+              if (before.status !== "published" && get().forms.find((f) => f.id === id)?.status === "published") celebratePublish();
+            });
+          } else scheduleForm(id);
         },
         replaceForm: (form) => {
           set((s) => ({ forms: s.forms.map((f) => (f.id === form.id ? { ...form, updatedAt: Date.now() } : f)) }));

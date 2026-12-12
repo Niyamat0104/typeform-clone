@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useStore } from "@/lib/store";
 import { useBoot } from "@/lib/useSession";
 import { SyncToast } from "@/components/app/SyncStatus";
+import { PublishCelebration } from "@/components/app/PublishCelebration";
 import { BuilderHeader } from "./BuilderHeader";
 import { useForm } from "@/lib/useForm";
 import { copyText } from "@/components/ui/ui";
@@ -46,6 +47,7 @@ export function BuilderShell({ children }: { children: React.ReactNode }) {
       />
       <div className="min-h-0 flex-1">{children}</div>
       <SyncToast />
+      <PublishCelebration />
 
     </div>
   );
