@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Logo } from "./Logo";
 import { useStore } from "@/lib/store";
 import { useBoot } from "@/lib/useSession";
+import { ColorModeToggle } from "@/components/ui/ColorMode";
 
 /** Slim dark bar: logo on the left; Log in / Sign up, or the signed-in user's name, on the right. */
 export function Navbar() {
@@ -16,6 +17,7 @@ export function Navbar() {
       <div className="mx-auto flex h-[84px] max-w-[1280px] items-center justify-between px-6 md:px-12">
         <Link href="/" aria-label="Askly home"><Logo /></Link>
         <div className="flex min-w-[160px] items-center justify-end gap-2">
+          <ColorModeToggle className="text-white/85 hover:bg-white/10" />
           {signedIn && user ? (
             <Link href="/forms" aria-label="Open your dashboard" className="flex items-center gap-3 rounded-xl bg-white/10 py-2 pl-2 pr-5 text-[16px] transition hover:bg-white/20">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-orchid text-[13px] font-semibold text-aubergine">{initials}</span>

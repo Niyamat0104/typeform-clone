@@ -54,6 +54,9 @@ def sync_answers(db: Session, form: Form, response: FormResponse) -> None:
     ids = {q.field_id: q.id for q in db.scalars(select(Question).where(Question.form_id == form.id))}
     db.execute(delete(ResponseAnswer).where(ResponseAnswer.response_id == response.id))
     for fid, value in (response.answers or {}).items():
+        if isinstance(value, dict) and "dataUrl" in value:
+            # keep the relational row light: the recording itself stays in responses.answers
+            value = {k: v for k, v in value.items() if k != "dataUrl"}
         db.add(ResponseAnswer(response_id=response.id, question_id=ids.get(fid), field_id=str(fid)[:40], value=value))
 
 

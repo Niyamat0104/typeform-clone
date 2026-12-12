@@ -58,6 +58,8 @@ export function answerText(field: Field, v: AnswerValue): string {
       return typeof v === "object" && v && "name" in v ? String((v as { name: string }).name) : "";
     case "signature":
       return "Signed";
+    case "video_audio":
+      return typeof v === "object" && !Array.isArray(v) ? `${(v as Record<string, string>).kind === "video" ? "Video" : "Audio"} recording (${(v as Record<string, string>).seconds}s)` : "";
     case "scheduler":
       return typeof v === "object" && !Array.isArray(v) ? Object.values(v as Record<string, string>).join(" ") : String(v);
     default:

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Heart, Star, ThumbsUp, Upload } from "lucide-react";
+import { Check, Heart, Mic, Square, Star, ThumbsUp, Upload, Video as VideoIcon } from "lucide-react";
 import type { AnswerValue, Field, Theme } from "@/lib/types";
 import { fileToDataUrl } from "@/components/ui/ui";
 
@@ -67,6 +67,8 @@ export function FieldInput(p: Props) {
       return <SchedulerInput {...p} />;
     case "signature":
       return <SignatureInput {...p} />;
+    case "video_audio":
+      return <RecordInput {...p} />;
     default:
       return null;
   }
@@ -507,6 +509,95 @@ function SignatureInput({ value, onChange, theme }: Props) {
       >
         Clear
       </button>
+    </div>
+  );
+}
+
+/** Record a short audio or video answer in the browser (MediaRecorder). Stored as a small data URL. */
+function RecordInput({ field, value, onChange, theme }: Props) {
+  const mode = field.recordMode ?? "both";
+  const limit = Math.min(Math.max(field.maxSeconds ?? 30, 5), 60);
+  const v = (typeof value === "object" && value && !Array.isArray(value) ? value : undefined) as Record<string, string> | undefined;
+  const [kind, setKind] = useState<"audio" | "video">(mode === "audio" ? "audio" : "video");
+  const [rec, setRec] = useState(false);
+  const [secs, setSecs] = useState(0);
+  const [err, setErr] = useState("");
+  const recorder = useRef<MediaRecorder | null>(null);
+  const stream = useRef<MediaStream | null>(null);
+  const live = useRef<HTMLVideoElement>(null);
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const stopTracks = () => { stream.current?.getTracks().forEach((t) => t.stop()); stream.current = null; if (timer.current) clearInterval(timer.current); };
+  useEffect(() => stopTracks, []);
+
+  const start = async () => {
+    setErr("");
+    if (typeof MediaRecorder === "undefined" || !navigator.mediaDevices?.getUserMedia) return setErr("Recording isn't supported in this browser.");
+    try {
+      const s = await navigator.mediaDevices.getUserMedia(kind === "video" ? { audio: true, video: { width: 640, height: 480 } } : { audio: true });
+      stream.current = s;
+      if (live.current && kind === "video") { live.current.srcObject = s; void live.current.play().catch(() => {}); }
+      const r = new MediaRecorder(s, { videoBitsPerSecond: 400_000, audioBitsPerSecond: 64_000 });
+      const chunks: Blob[] = [];
+      r.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+      let elapsed = 0;
+      r.onstop = async () => {
+        stopTracks();
+        setRec(false);
+        const blob = new Blob(chunks, { type: r.mimeType || (kind === "video" ? "video/webm" : "audio/webm") });
+        if (blob.size > 3 * 1024 * 1024) return setErr("That recording is too large. Try a shorter one.");
+        const dataUrl = await new Promise<string>((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result)); fr.readAsDataURL(blob); });
+        onChange({ kind, dataUrl, seconds: String(Math.max(1, elapsed)) });
+      };
+      recorder.current = r;
+      r.start();
+      setRec(true);
+      setSecs(0);
+      timer.current = setInterval(() => {
+        elapsed += 1;
+        setSecs(elapsed);
+        if (elapsed >= limit && r.state === "recording") r.stop();
+      }, 1000);
+    } catch {
+      stopTracks();
+      setErr("Couldn't access your microphone or camera. Check the browser permission and try again.");
+    }
+  };
+  const stop = () => { if (recorder.current?.state === "recording") recorder.current.stop(); };
+  const border = { borderColor: `${theme.answer}66`, color: theme.answer };
+
+  return (
+    <div className="max-w-md">
+      {v?.dataUrl ? (
+        <div>
+          {v.kind === "video"
+            ? <video src={v.dataUrl} controls className="w-full rounded-xl bg-black" aria-label="Your recorded video" />
+            : <audio src={v.dataUrl} controls className="w-full" aria-label="Your recorded audio" />}
+          <button type="button" onClick={() => onChange(undefined)} className="mt-3 rounded-lg border px-4 py-2 text-[15px] hover:opacity-80" style={border}>Record again</button>
+        </div>
+      ) : (
+        <div>
+          {mode === "both" && !rec && (
+            <div className="mb-3 inline-flex overflow-hidden rounded-lg border text-[15px]" style={border}>
+              {(["video", "audio"] as const).map((k) => (
+                <button key={k} type="button" onClick={() => setKind(k)} aria-pressed={kind === k} className="px-4 py-2" style={kind === k ? { background: `${theme.answer}26` } : undefined}>{k === "video" ? "Video" : "Audio"}</button>
+              ))}
+            </div>
+          )}
+          {kind === "video" && <video ref={live} muted playsInline className={rec ? "mb-3 w-full rounded-xl bg-black" : "hidden"} />}
+          <div className="flex items-center gap-3">
+            {!rec ? (
+              <button type="button" onClick={start} className="flex items-center gap-2 rounded-xl border-2 px-5 py-3 text-[17px] hover:opacity-80" style={border}>
+                {kind === "video" ? <VideoIcon size={20} /> : <Mic size={20} />} Record {kind}
+              </button>
+            ) : (
+              <button type="button" onClick={stop} className="flex items-center gap-2 rounded-xl bg-red-600 px-5 py-3 text-[17px] text-white"><Square size={18} fill="currentColor" /> Stop · {secs}s / {limit}s</button>
+            )}
+          </div>
+          <p className="mt-2 text-[13px] opacity-60" style={{ color: theme.answer }}>Up to {limit} seconds.</p>
+        </div>
+      )}
+      {err && <p role="alert" className="mt-2 text-[14px] text-red-400">{err}</p>}
     </div>
   );
 }

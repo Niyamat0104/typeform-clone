@@ -1,7 +1,7 @@
 import {
   AlignLeft, Calendar, CalendarClock, ChevronDownCircle, Gauge, Globe, Hash,
   Image as ImageIcon, ListOrdered, ListChecks, Mail, MessageSquare, Phone,
-  MapPin, PenLine, Scale, SlidersHorizontal, Star, ThumbsUp, Type, Upload, UserRound,
+  MapPin, PenLine, Video, Scale, SlidersHorizontal, Star, ThumbsUp, Type, Upload, UserRound,
   type LucideIcon,
 } from "lucide-react";
 import type { Choice, Field, FieldType } from "./types";
@@ -28,6 +28,7 @@ export const TYPES: TypeMeta[] = [
   { type: "yes_no", label: "Yes/No", group: "Choice", color: "#7a4cc2", icon: ThumbsUp, blurb: "A simple binary answer" },
   { type: "ranking", label: "Ranking", group: "Choice", color: "#7a4cc2", icon: ListOrdered, blurb: "Put options in order" },
   { type: "legal", label: "Legal", group: "Choice", color: "#7a4cc2", icon: Scale, blurb: "Accept terms and conditions" },
+  { type: "video_audio", label: "Video and Audio", group: "Text & Video", color: "#2e8a6b", icon: Video, blurb: "Respondents record a video or audio answer" },
   { type: "short_text", label: "Short text", group: "Text", color: "#2e8a6b", icon: Type, blurb: "A single line of text" },
   { type: "long_text", label: "Long text", group: "Text", color: "#2e8a6b", icon: AlignLeft, blurb: "Paragraph answers" },
   { type: "rating", label: "Rating", group: "Rating & scales", color: "#d9822b", icon: Star, blurb: "Stars, hearts or thumbs" },
@@ -108,6 +109,10 @@ export function makeField(type: FieldType, title?: string): Field {
     case "file_upload":
       f.maxFileMb = 5;
       break;
+    case "video_audio":
+      f.recordMode = "both";
+      f.maxSeconds = 30;
+      break;
     case "statement":
       f.buttonText = "Continue";
       break;
@@ -134,6 +139,7 @@ function defaultTitle(t: FieldType): string {
     case "date": return "When would you like to start?";
     case "number": return "Enter a number";
     case "file_upload": return "Upload a file";
+    case "video_audio": return "Record your answer";
     case "scheduler": return "Book a time that works for you";
     case "signature": return "Please sign below";
     case "legal": return "I accept the terms and conditions";

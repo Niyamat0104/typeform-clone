@@ -20,6 +20,7 @@ export type FieldType =
   | "file_upload"
   | "scheduler"
   | "signature"
+  | "video_audio"
   | "statement";
 
 export interface Choice {
@@ -74,6 +75,9 @@ export interface Field {
   scheduler?: { provider: "google" | "calendly"; url: string; durationMin: number };
   // file upload
   maxFileMb?: number;
+  // video & audio answers
+  recordMode?: "both" | "audio" | "video";
+  maxSeconds?: number;
 }
 
 export interface Page {

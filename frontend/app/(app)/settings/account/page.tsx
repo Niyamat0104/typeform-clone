@@ -7,6 +7,7 @@ import { useStore } from "@/lib/store";
 import { Button, Label, Toggle, inputCls } from "@/components/ui/ui";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { ApiError } from "@/lib/api";
+import { ColorModePicker } from "@/components/ui/ColorMode";
 
 export default function Account() {
   const router = useRouter();
@@ -46,6 +47,11 @@ export default function Account() {
             setEmailPw("");
           }, "Profile saved")}
         >Save changes</Button>
+      </section>
+
+      <section className="space-y-4 rounded-2xl border border-line bg-surface p-6">
+        <div><h2 className="text-[17px] font-semibold">Appearance</h2><p className="text-[13px] text-ink/55">Choose light or dark, or follow your device. Saved on this browser.</p></div>
+        <ColorModePicker />
       </section>
 
       <section className="space-y-4 rounded-2xl border border-line bg-surface p-6">

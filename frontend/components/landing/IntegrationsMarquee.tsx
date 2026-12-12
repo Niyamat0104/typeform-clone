@@ -10,7 +10,7 @@ function Row({ items, direction }: { items: string[]; direction: "right" | "left
     <div className="marquee marquee-mask overflow-hidden">
       <div className={`marquee-track ${direction === "right" ? "marquee-right" : "marquee-left"}`}>
         {loop.map((name, i) => (
-          <div key={`${name}-${i}`} className="mr-4 grid h-[92px] w-[230px] shrink-0 place-items-center rounded-3xl bg-surface text-[26px] font-semibold tracking-tight text-night shadow-sm md:h-[104px] md:w-[270px]">{name}</div>
+          <div key={`${name}-${i}`} className="mr-4 grid h-[92px] w-[230px] shrink-0 place-items-center rounded-3xl bg-surface text-[26px] font-semibold tracking-tight text-night shadow-sm dark:text-ink md:h-[104px] md:w-[270px]">{name}</div>
         ))}
       </div>
     </div>

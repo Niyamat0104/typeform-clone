@@ -47,6 +47,8 @@ def answer_text(field: dict, v: Any) -> str:
         return str(v.get("name", "")) if isinstance(v, dict) else ""
     if t == "signature":
         return "Signed"
+    if t == "video_audio":
+        return f"{'Video' if isinstance(v, dict) and v.get('kind') == 'video' else 'Audio'} recording ({v.get('seconds', '?') if isinstance(v, dict) else '?'}s)"
     return str(v)
 
 
@@ -84,6 +86,11 @@ def validate_completion(content: dict, answers: dict, reached: list[str]) -> dic
                     _err(f"A number answer is below the minimum of {f['min']}")
                 if f.get("max") is not None and n > f["max"]:
                     _err(f"A number answer is above the maximum of {f['max']}")
+            if t == "video_audio":
+                ok = isinstance(v, dict) and v.get("kind") in ("audio", "video") and isinstance(v.get("dataUrl"), str) \
+                    and v["dataUrl"].startswith(f"data:{v['kind']}/") and len(v["dataUrl"]) <= 4_500_000
+                if not ok:
+                    _err("The recording isn't valid or is too large")
             if t == "address" and isinstance(v, dict):
                 if any(len(str(x)) > 200 for x in v.values()):
                     _err("An address answer is too long")

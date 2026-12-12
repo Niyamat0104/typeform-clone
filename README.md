@@ -67,7 +67,7 @@ pytest
 
 | Layer | Choice |
 | --- | --- |
-| Frontend | Next.js 16 (App Router, TypeScript), React 19, Tailwind CSS 4, zustand, dnd-kit (drag and drop), framer-motion (transitions) |
+| Frontend | Next.js 16 (App Router, TypeScript), React 19, Tailwind CSS 4, zustand, dnd-kit (drag and drop), framer-motion (transitions), `qrcode` (QR code on the Share page; installed by `npm install`) |
 | Backend | Python, FastAPI, SQLAlchemy 2, Pydantic 2, Argon2id, PyJWT |
 | Database | SQLite (a single file; `DATABASE_URL` can point at another SQL database) |
 
@@ -77,7 +77,7 @@ pytest
 | --- | --- |
 | Builder: title, ordered questions, add / edit / delete, drag-and-drop reorder | `/forms/<id>/create` (Pages list on the left, canvas in the middle, settings on the right) |
 | Question types (short text, long text, multiple choice, dropdown, email, number, yes/no, rating) | All eight, plus phone, website, NPS, opinion scale, ranking, picture choice, legal, date, file upload, signature, contact info, scheduler |
-| Per-question settings: required, description | Right-hand "Question settings" panel |
+| Per-question settings: required, description | Right-hand "Question settings" panel. Every question except Statement is mandatory: the respondent cannot move on until it is answered, and the server rejects a submission with a missing answer |
 | Live preview | The canvas is the form as respondents see it; the play button opens the real form |
 | Form list with status and response count; create, rename, duplicate, delete | `/forms` |
 | Publish / unpublish with a shareable link | Share tab (and the form menu on `/forms`); the public link is `/f/<link-ending>` |
@@ -85,7 +85,13 @@ pytest
 | Client **and** server validation, thank-you screen | Browser checks plus `backend/app/services/answers.py` re-check every answer on submit |
 | Results: list of submissions, single response in full, per-question summary, CSV export, completion rate | Results tab |
 | Persistence | Everything is stored in SQL; the browser keeps no account data |
-| Placeholders ("Coming soon") | Pages, Research Flow, Outcome quiz, Completion reminder and a few element types are marked "Soon" |
+| Share page | Share tab: public link with copy button, editable link ending, QR code (download as PNG), link preview, "On your website" and "In your email" embeds, plus the full set of embed types (standard, full page, popup, slider, popover, side tab) under "Explore other ways to share" |
+| Publish feedback | When a form goes live (Share tab or the forms list menu) a full-screen tick-to-send-arrow animation plays after the server accepts the publish |
+| Video and Audio element | Respondents record up to 30 s (configurable, max 60 s) of video or audio in the browser (MediaRecorder). The recording is stored as a small data URL on the response (server-checked: type and size), and plays back in the single-response view |
+| Address, Checkbox elements | Address (street, line 2, city, state, postcode, country; validated) and Checkbox (multi-select choices) in the Add content picker |
+| Dark mode | Settings > Account > Appearance: Light, Dark or System (also a toggle on the landing page and the login/signup pages). Public forms keep the creator's own theme; everything around them follows the mode |
+| Askly AI prompt | The prompt box at the bottom of the dashboard sidebar is a placeholder and answers "Feature coming soon". The AI starter on the create screen and the builder's assistant are rule-based, not an LLM |
+| Placeholders ("Coming soon") | Pages, Research Flow, Outcome quiz, Completion reminder, Payment, Matrix, Question Group, Partial Submit and the AI elements are marked "Soon" |
 | Bonus: logic jumps, custom themes, CSV export, partial-response tracking, file upload | Logic editor, Design panel and theme gallery, CSV button, "Starts vs Completed" funnel, file-upload question |
 
 ## Architecture

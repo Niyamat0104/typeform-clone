@@ -77,6 +77,7 @@ export function FieldSettings({ form, sel, setSel, update, openLogic }: Props) {
       if (type === "contact_info") x.contactFields ??= { firstName: true, lastName: true, email: true, phone: false, company: false };
       if (type === "scheduler") x.scheduler ??= { provider: "google", url: "", durationMin: 30 };
       if (type === "file_upload") x.maxFileMb ??= 5;
+      if (type === "video_audio") { x.recordMode ??= "both"; x.maxSeconds ??= 30; }
     });
 
   const prior = form.pages.slice(0, form.pages.indexOf(page) + 1).flatMap((p) => p.fields).filter((p) => p.id !== f.id && p.type !== "statement");
@@ -148,6 +149,15 @@ export function FieldSettings({ form, sel, setSel, update, openLogic }: Props) {
               <Toggle key={k} label={label} checked={!!f.contactFields?.[k]} onChange={(v) => set((x) => { x.contactFields = { ...(x.contactFields ?? {}), [k]: v }; })} />
             ))}
           </div>
+        )}
+        {f.type === "video_audio" && (
+          <>
+            <div><Label>Respondents can record</Label>
+              <select className={inputCls} value={f.recordMode ?? "both"} onChange={(e) => set((x) => { x.recordMode = e.target.value as Field["recordMode"]; })}>
+                <option value="both">Video or audio</option><option value="video">Video only</option><option value="audio">Audio only</option>
+              </select></div>
+            <div><Label>Maximum length (seconds)</Label><input type="number" min={5} max={60} className={inputCls} value={f.maxSeconds ?? 30} onChange={(e) => set((x) => { x.maxSeconds = Math.min(60, Math.max(5, Number(e.target.value) || 30)); })} /></div>
+          </>
         )}
         {f.type === "scheduler" && f.scheduler && (
           <>

@@ -88,7 +88,7 @@ export function Responses({ form, rs }: { form: Form; rs: FormResponse[] }) {
             <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
               {fields.map((f) => (
                 <div key={f.id}><p className="text-[12px] text-ink/50">{plain(f.title)}</p>
-                  {f.type === "signature" && typeof open.answers[f.id] === "string" ? <img src={String(open.answers[f.id])} alt="Signature" className="mt-1 h-16 rounded border border-line bg-surface" /> : <p className="mt-0.5 text-[15px]">{answerText(f, open.answers[f.id]) || <span className="text-ink/30">No answer</span>}</p>}
+                  {f.type === "video_audio" && typeof open.answers[f.id] === "object" && (open.answers[f.id] as Record<string, string>).dataUrl ? ((open.answers[f.id] as Record<string, string>).kind === "video" ? <video src={(open.answers[f.id] as Record<string, string>).dataUrl} controls className="mt-1 max-h-60 rounded bg-black" /> : <audio src={(open.answers[f.id] as Record<string, string>).dataUrl} controls className="mt-1" />) : f.type === "signature" && typeof open.answers[f.id] === "string" ? <img src={String(open.answers[f.id])} alt="Signature" className="mt-1 h-16 rounded border border-line bg-surface" /> : <p className="mt-0.5 text-[15px]">{answerText(f, open.answers[f.id]) || <span className="text-ink/30">No answer</span>}</p>}
                 </div>
               ))}
               {form.hiddenFields.map((h) => <div key={h}><p className="text-[12px] text-ink/50">URL parameter: {h}</p><p className="text-[15px]">{open.hidden[h] || "–"}</p></div>)}

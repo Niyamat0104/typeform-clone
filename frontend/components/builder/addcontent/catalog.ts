@@ -1,6 +1,6 @@
 import {
   CheckSquare, CreditCard, Flag, HelpCircle, Layers, MessageCircleQuestion, PanelTop, Sparkles, SplitSquareHorizontal,
-  Table2, Video, Link2, type LucideIcon,
+  Table2, Link2, type LucideIcon,
 } from "lucide-react";
 import type { FieldType } from "@/lib/types";
 import { TYPE_BY_ID } from "@/lib/questionTypes";
@@ -33,7 +33,7 @@ const soon = (id: string, label: string, icon: LucideIcon, color: string): Entry
 export const COLUMNS: Category[][] = [
   [
     { title: "Contact info", entries: [field("contact_info", "Contact Info"), field("email"), field("phone", "Phone Number"), field("address"), field("website")] },
-    { title: "Text & Video", entries: [field("long_text", "Long Text"), field("short_text", "Short Text"), soon("video", "Video and Audio", Video, "#2e8a6b"), soon("clarify", "Clarify with AI", Sparkles, "#2e8a6b"), soon("faq", "FAQ with AI", MessageCircleQuestion, "#2e8a6b")] },
+    { title: "Text & Video", entries: [field("long_text", "Long Text"), field("short_text", "Short Text"), field("video_audio", "Video and Audio"), soon("clarify", "Clarify with AI", Sparkles, "#2e8a6b"), soon("faq", "FAQ with AI", MessageCircleQuestion, "#2e8a6b")] },
   ],
   [
     { title: "Choice", entries: [field("multiple_choice", "Multiple Choice"), field("dropdown"), field("picture_choice", "Picture Choice"), field("yes_no", "Yes/No"), field("legal"), { id: "checkbox", label: "Checkbox", icon: CheckSquare, color: "#7a4cc2", action: { kind: "field", type: "multiple_choice", checkbox: true } }] },

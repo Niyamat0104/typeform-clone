@@ -146,6 +146,8 @@ export function Canvas({ form, sel, setSel, update, device, onAddToPage }: Props
             ))}
           </div>
         );
+      case "video_audio":
+        return <div className="inline-block border px-4 py-3 text-[16px]" style={{ ...answerStyle, borderRadius: 10 }}>{f.recordMode === "audio" ? "🎙️ Record audio" : f.recordMode === "video" ? "🎥 Record video" : "🎥 Record video or 🎙️ audio"} · up to {f.maxSeconds ?? 30}s</div>;
       case "scheduler":
         return <div className="inline-block border px-4 py-3 text-[16px]" style={{ ...answerStyle, borderRadius: 10 }}>📅 {f.scheduler?.provider === "calendly" ? "Calendly booking" : "Google Calendar slots"} · {f.scheduler?.durationMin} min</div>;
       case "signature":

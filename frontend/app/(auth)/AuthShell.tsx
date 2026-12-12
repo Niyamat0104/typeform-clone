@@ -1,3 +1,4 @@
+import { ColorModeToggle } from "@/components/ui/ColorMode";
 import Link from "next/link";
 import { Logo } from "@/components/landing/Logo";
 import { AuthCarousel } from "@/components/auth/AuthCarousel";
@@ -20,10 +21,13 @@ export function AuthShell({ mode, children }: { mode: "login" | "signup"; childr
   const form = (
     <div className="flex min-h-screen flex-col px-6 py-5 md:px-8">
       <div className="flex items-center justify-between">
-        {login ? <Link href="/" aria-label="Askly home" className="text-night"><Logo /></Link> : <span />}
-        {login
-          ? <p className="hidden text-[14px] text-ink/60 sm:block">New to Askly? <Link href="/signup" className="font-medium text-ink underline">Sign up</Link></p>
-          : <p className="flex items-center gap-3 text-[14px] text-ink/65">Already have an account? <Link href="/login" className="rounded-lg border border-line px-3.5 py-1.5 text-ink hover:bg-lilac">Log in</Link></p>}
+        {login ? <Link href="/" aria-label="Askly home" className="text-ink"><Logo /></Link> : <span />}
+        <div className="flex items-center gap-2">
+          {login
+            ? <p className="hidden text-[14px] text-ink/60 sm:block">New to Askly? <Link href="/signup" className="font-medium text-ink underline">Sign up</Link></p>
+            : <p className="flex items-center gap-3 text-[14px] text-ink/65">Already have an account? <Link href="/login" className="rounded-lg border border-line px-3.5 py-1.5 text-ink hover:bg-lilac">Log in</Link></p>}
+          <ColorModeToggle />
+        </div>
       </div>
       <div className="mx-auto flex w-full max-w-[470px] flex-1 flex-col justify-center py-10">{children}</div>
     </div>

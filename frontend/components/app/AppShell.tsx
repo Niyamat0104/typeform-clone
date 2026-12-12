@@ -9,9 +9,7 @@ import { AppTopBar } from "./AppTopBar";
 import { AppNav } from "./AppNav";
 import { StartHeader } from "./StartHeader";
 import { SyncToast } from "./SyncStatus";
-import { AiPanel } from "./AiPanel";
 import { PublishCelebration } from "./PublishCelebration";
-import { useAiPanel } from "@/lib/aiPanel";
 
 /** Signed-in frame: session guard + top bar + section tabs. Pages render their own body. */
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -19,7 +17,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const user = useStore((s) => s.user);
   const path = usePathname();
-  const [aiOpen, setAiOpen] = useAiPanel();
 
   useEffect(() => {
     if (status === "anon") router.replace("/login");
@@ -38,13 +35,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
 
   return (
-    <div className="flex min-h-screen bg-surface">
-      {aiOpen && <AiPanel onClose={() => setAiOpen(false)} />}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <AppTopBar aiOpen={aiOpen} onOpenAi={() => setAiOpen(true)} />
-        <AppNav />
-        <main className="min-w-0 flex-1 px-4 pb-4 md:px-5">{children}</main>
-      </div>
+    <div className="flex min-h-screen flex-col bg-surface">
+      <AppTopBar />
+      <AppNav />
+      <main className="min-w-0 flex-1 px-4 pb-4 md:px-5">{children}</main>
       <SyncToast />
       <PublishCelebration />
     </div>

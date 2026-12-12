@@ -197,3 +197,18 @@ def test_every_question_must_be_answered_even_if_not_flagged_required(client):
     slug = _published(client, h, mutate=opt)["share"]["slug"]
     r = client.put(f"/api/v1/public/forms/{slug}/responses/{'m' * 20}", json={"reached": ["p1"], "completed": True, "answers": {"f2": "ava@example.com"}})
     assert r.status_code == 422
+
+
+def test_video_audio_answer_is_validated(client):
+    h = signup(client, "o_rec@example.com")
+    def add(c):
+        c["pages"][0]["fields"].append({"id": "fv", "type": "video_audio", "title": "Say hi", "required": True, "recordMode": "both", "maxSeconds": 30})
+    slug = _published(client, h, mutate=add)["share"]["slug"]
+    url = lambda rid: f"/api/v1/public/forms/{slug}/responses/{rid}"
+    body = {"reached": ["p1"], "completed": True}
+    bad = {"kind": "video", "dataUrl": "javascript:alert(1)", "seconds": "3"}
+    rr = client.put(url("vq" * 10), json={**body, "answers": _answers(fv=bad)})
+    assert rr.status_code == 422, rr.text
+    good = {"kind": "audio", "dataUrl": "data:audio/webm;base64,AAAA", "seconds": "3"}
+    r = client.put(url("vw" * 10), json={**body, "answers": _answers(fv=good)})
+    assert r.status_code == 200, r.text
