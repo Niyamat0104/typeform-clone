@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AuthShell } from "../AuthShell";
@@ -46,7 +47,7 @@ export default function Signup() {
 
   return (
     <AuthShell mode="signup">
-      <div className="flex justify-center text-night"><Logo /></div>
+      <div className="flex justify-center text-night"><Link href="/" aria-label="Formora home"><Logo /></Link></div>
       <h1 className="mt-6 text-center text-[30px] font-normal leading-tight">Sign up today. Start with a form, end with a conversation.</h1>
       <div className="mt-9"><SocialButtons verb="Sign up" /></div>
       <p className="my-5 text-center text-[14px] text-ink/60">OR</p>

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { publicApi } from "@/lib/publicApi";
@@ -31,7 +32,7 @@ export default function ReportClient() {
   const s = formStats(form, rs);
   return (
     <div className="min-h-screen bg-paper">
-      <header className="bg-night px-6 py-4 text-white"><Logo className="scale-90" /></header>
+      <header className="bg-night px-6 py-4 text-white"><Link href="/" aria-label="Formora home"><Logo className="scale-90" /></Link></header>
       <main className="mx-auto max-w-3xl px-4 py-10">
         <p className="text-[13px] uppercase tracking-wide text-ink/45">Shared report</p>
         <h1 className="mt-1 text-[30px] font-bold">{form.title}</h1>

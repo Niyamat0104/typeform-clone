@@ -37,7 +37,7 @@ export function AppTopBar() {
   return (
     <header className="sticky top-0 z-40 flex h-16 items-center justify-between bg-surface px-4 text-ink md:px-6">
       <div className="flex items-center gap-3">
-        <Link href="/forms" aria-label="Home"><Logo className="scale-90 text-ink" /></Link>
+        <Link href="/" aria-label="Formora home"><Logo className="scale-90 text-ink" /></Link>
         <div className="relative">
           <button onClick={() => setOrgMenu((v) => !v)} aria-haspopup="menu" aria-expanded={orgMenu} className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-paper">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-orchid text-[13px] font-semibold text-aubergine">{org.name.charAt(0).toUpperCase()}</span>
