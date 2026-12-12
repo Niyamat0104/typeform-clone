@@ -23,7 +23,8 @@ type Stage = { kind: "welcome" } | { kind: "page"; id: string } | { kind: "endin
 
 function validate(field: Field, v: AnswerValue): string | undefined {
   if (field.type === "statement") return;
-  if (!isAnswered(v)) return field.required ? "Please fill this in" : undefined;
+  // every question has to be answered before moving on
+  if (!isAnswered(v)) return "Please fill this in";
   const s = String(v);
   if (field.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) return "Hmm… that email doesn't look right";
   if (field.type === "website" && !/^https?:\/\/[^\s.]+\.[^\s]+$/.test(s)) return "Please enter a valid URL, e.g. https://example.com";
@@ -34,12 +35,12 @@ function validate(field: Field, v: AnswerValue): string | undefined {
   }
   if (field.type === "address") {
     const o = v as Record<string, string>;
-    if (field.required && !(o.line1 && o.city && o.zip && o.country)) return "Please complete the street, city, postcode and country";
+    if (!(o.line1 && o.city && o.zip && o.country)) return "Please complete the street, city, postcode and country";
   }
   if (field.type === "contact_info") {
     const o = v as Record<string, string>;
     const act = Object.entries(field.contactFields ?? {}).filter(([, on]) => on).map(([k]) => k);
-    if (field.required && act.some((k) => !o[k])) return "Please complete all contact fields";
+    if (act.some((k) => !o[k])) return "Please complete all contact fields";
     if (o.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.email)) return "Hmm… that email doesn't look right";
   }
   return undefined;
@@ -288,7 +289,7 @@ export function FormRunner({ form, mode, compact, hidden: hiddenProp, embed }: R
                   <div className="min-w-0 flex-1">
                     <h2 className={`font-semibold leading-snug ${mobile ? "text-[22px]" : "text-[28px]"}`} style={{ color: theme.question }}>
                       {pipe(tr(`${f.id}.title`, f.title), form, ctx)}
-                      {f.required && <span className="ml-1" style={{ color: theme.answer }}>*</span>}
+                      {f.type !== "statement" && <span className="ml-1" style={{ color: theme.answer }}>*</span>}
                     </h2>
                     {f.description && (
                       <p className="mt-2 text-[18px] opacity-70" style={{ color: theme.question }}>
@@ -381,7 +382,7 @@ export function FormRunner({ form, mode, compact, hidden: hiddenProp, embed }: R
       {embed ? null : null}
 
       <div className={`relative z-10 flex min-h-0 flex-1 ${splitSide === "split-left" ? "flex-row-reverse" : "flex-row"}`}>
-        <div className={`flex min-h-0 flex-1 items-center overflow-y-auto ${mobile ? "px-6 py-16" : "px-10 py-16 md:px-20"}`}>
+        <div className={`flex min-h-0 flex-1 items-center overflow-y-auto ${mobile ? "px-6 py-16" : "px-10 py-16 md:px-20"} ${!mobile && stage.kind !== "welcome" && media?.layout === "float-left" ? "md:pl-[30%]" : ""} ${!mobile && stage.kind !== "welcome" && media?.layout === "float-right" ? "md:pr-[30%]" : ""}`}>
           {content}
         </div>
         {splitSide && media && (

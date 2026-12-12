@@ -69,9 +69,7 @@ def validate_completion(content: dict, answers: dict, reached: list[str]) -> dic
             if t == "statement":
                 continue
             if not is_answered(v):
-                if f.get("required"):
-                    _err(f"“{(f.get('title') or 'A required question')[:60]}” is required")
-                continue
+                _err(f"“{(f.get('title') or 'A question')[:60]}” needs an answer")
             s = str(v)
             if t == "email" and not EMAIL_RE.match(s):
                 _err("One of the email answers isn't a valid email address")
@@ -89,7 +87,7 @@ def validate_completion(content: dict, answers: dict, reached: list[str]) -> dic
             if t == "address" and isinstance(v, dict):
                 if any(len(str(x)) > 200 for x in v.values()):
                     _err("An address answer is too long")
-                if f.get("required") and not all(v.get(k) for k in ("line1", "city", "zip", "country")):
+                if not all(v.get(k) for k in ("line1", "city", "zip", "country")):
                     _err("Please complete the street, city, postcode and country")
             if t == "contact_info" and isinstance(v, dict) and v.get("email") and not EMAIL_RE.match(str(v["email"])):
                 _err("The contact email isn't valid")

@@ -100,7 +100,7 @@ export function FieldSettings({ form, sel, setSel, update, openLogic }: Props) {
 
       <Section title="Settings">
         {f.type !== "statement" && f.type !== "legal" && (
-          <Toggle label="Required" checked={f.required} onChange={(v) => set((x) => { x.required = v; })} />
+          <p className="text-[13px] text-ink/60">Every question has to be answered before a respondent can continue.</p>
         )}
         {f.type === "legal" && <p className="text-[13px] text-ink/60">Legal questions always have to be accepted.</p>}
         {(f.type === "multiple_choice") && (
