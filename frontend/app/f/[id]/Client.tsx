@@ -93,7 +93,7 @@ export default function PublicFormClient() {
   }
   return (
     <div className="h-screen">
-      <FormRunner key={form.id + (preview ? "p" : "l")} form={form} mode={preview ? "preview" : "live"} hidden={hidden} embed={embed} />
+      <FormRunner key={form.id + (preview ? "p" : "l")} form={form} mode={preview ? "preview" : "live"} hidden={hidden} />
     </div>
   );
 }

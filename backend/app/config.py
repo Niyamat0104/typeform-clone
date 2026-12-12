@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     max_failed_logins: int = 5
     lockout_minutes: int = 15
 
+    seed_demo: bool = False                 # fill an empty database with the sample data on startup (hosted demos)
+
     # abuse protection
     max_body_bytes: int = 8 * 1024 * 1024   # largest accepted request body
     trust_proxy: bool = False               # read the client IP from X-Forwarded-For

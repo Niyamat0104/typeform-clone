@@ -65,13 +65,11 @@ export function FieldSettings({ form, sel, setSel, update, openLogic }: Props) {
 
   const changeType = (type: FieldType) =>
     set((x) => {
-      const defaults = TYPE_BY_ID[type];
-      void defaults;
       x.type = type;
       const wantsChoices = CHOICE_TYPES.includes(type);
       if (wantsChoices && type === "yes_no") x.choices = [{ id: "yes", label: "Yes" }, { id: "no", label: "No" }];
       else if (wantsChoices && (!x.choices || x.choices.length < 2 || (x.choices[0]?.id === "yes" && type !== "yes_no"))) x.choices = [mkChoice("Choice 1"), mkChoice("Choice 2"), mkChoice("Choice 3")];
-      if (!wantsChoices) x.choices = type === "legal" ? undefined : undefined;
+      if (!wantsChoices) x.choices = undefined;
       if (type === "rating") { x.steps = x.steps && x.steps <= 10 ? x.steps : 5; x.shape ??= "star"; }
       if (type === "opinion_scale") { x.steps = 10; x.startAtOne ??= true; }
       if (type === "contact_info") x.contactFields ??= { firstName: true, lastName: true, email: true, phone: false, company: false };
@@ -101,7 +99,7 @@ export function FieldSettings({ form, sel, setSel, update, openLogic }: Props) {
 
       <Section title="Settings">
         {f.type !== "statement" && f.type !== "legal" && (
-          <p className="text-[13px] text-ink/60">Every question has to be answered before a respondent can continue.</p>
+          <Toggle label="Required" hint="Respondents can't continue until they answer" checked={f.required} onChange={(v) => set((x) => { x.required = v; })} />
         )}
         {f.type === "legal" && <p className="text-[13px] text-ink/60">Legal questions always have to be accepted.</p>}
         {(f.type === "multiple_choice") && (

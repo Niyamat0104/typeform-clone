@@ -17,16 +17,6 @@ const EMBEDS: { id: Form["share"]["embedType"]; label: string; hint: string }[] 
   { id: "sidetab", label: "Side tab", hint: "Tab pinned to the edge" },
 ];
 
-function Card({ icon: Icon, title, body, children }: { icon: typeof Link2; title: string; body: string; children: React.ReactNode }) {
-  return (
-    <div className="rounded-2xl border border-line bg-surface p-5">
-      <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-lilac text-plum-600"><Icon size={18} /></span>
-        <div><h3 className="font-semibold">{title}</h3><p className="text-[13px] text-ink/55">{body}</p></div></div>
-      <div className="mt-4">{children}</div>
-    </div>
-  );
-}
-
 function CopyBtn({ text, label = "Copy" }: { text: string; label?: string }) {
   const [done, setDone] = useState(false);
   return (
@@ -127,7 +117,7 @@ export function ShareTab({ id }: { id: string }) {
             {slugMsg && <p role="status" className={cn("mt-2 text-[13px]", slugMsg.ok ? "text-emerald-600" : "text-red-600")}>{slugMsg.text}</p>}
             {qr && (
               <div className="mt-4 flex items-center gap-4 rounded-xl border border-line p-4">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                { }
                 <img src={qr} alt="QR code for the form link" width={132} height={132} className="rounded-lg bg-white p-1" />
                 <div><p className="text-[14px] font-medium">Scan to open the form</p><a href={qr} download="form-qr.png" className="mt-1 inline-block text-[13px] text-plum-600 underline">Download PNG</a></div>
               </div>

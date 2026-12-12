@@ -43,7 +43,7 @@ python -m app.seed
 
 This creates a demo creator (`demo@askly.dev` / `DemoPass123`) with two published forms that mix question types
 (a customer survey with 28 responses and a workshop registration with 14), a draft form, and the matching contacts.
-It can be re-run at any time; only the demo account is rebuilt. You can also just sign up for a fresh account.
+It can be re-run at any time; only the demo account is rebuilt. For a hosted demo set `SEED_DEMO=true` on the backend: an empty database is filled with the same sample data on startup. You can also just sign up for a fresh account.
 
 ### 2. Frontend (terminal 2)
 
@@ -63,6 +63,15 @@ cd backend
 pytest
 ```
 
+## Deploying (hosted demo)
+
+- **Backend** (Render, Railway or any host that runs Python): install `backend/requirements.txt`, start with
+  `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Set `SECRET_KEY` (32+ characters), `COOKIE_SECURE=true`,
+  `TRUST_PROXY=true` (behind the host's proxy), `FRONTEND_ORIGIN=<frontend URL>` and `SEED_DEMO=true`.
+  SQLite lives in a file; on hosts with an ephemeral disk it resets on redeploy, and `SEED_DEMO` refills it.
+- **Frontend** (Vercel or Netlify): root directory `frontend`, build `npm run build`, environment variable
+  `BACKEND_URL=<backend URL>`. Next forwards `/api/v1/*` to it, so the cookie stays first-party.
+
 ## Tech stack
 
 | Layer | Choice |
@@ -77,7 +86,7 @@ pytest
 | --- | --- |
 | Builder: title, ordered questions, add / edit / delete, drag-and-drop reorder | `/forms/<id>/create` (Pages list on the left, canvas in the middle, settings on the right) |
 | Question types (short text, long text, multiple choice, dropdown, email, number, yes/no, rating) | All eight, plus phone, website, NPS, opinion scale, ranking, picture choice, legal, date, file upload, signature, contact info, scheduler |
-| Per-question settings: required, description | Right-hand "Question settings" panel. Every question except Statement is mandatory: the respondent cannot move on until it is answered, and the server rejects a submission with a missing answer |
+| Per-question settings: required, description | Right-hand "Question settings" panel. The Required toggle is on by default for new questions. A required question blocks Next / Enter / arrow keys until it is answered, and the server rejects a submission with a missing required answer; optional questions can be skipped |
 | Live preview | The canvas is the form as respondents see it; the play button opens the real form |
 | Form list with status and response count; create, rename, duplicate, delete | `/forms` |
 | Publish / unpublish with a shareable link | Share tab (and the form menu on `/forms`); the public link is `/f/<link-ending>` |
@@ -99,7 +108,7 @@ pytest
 ```
 frontend/   Next.js app
   app/            routes: (auth) login/signup/onboarding, (app) dashboard pages, (builder) form editor, f/[id] public form
-  components/     app (dashboard shell), builder (editor panels), respond (public runner), results, ui (shared primitives)
+  components/     app (dashboard shell), builder (editor panels), respond (public runner; one small input component per question family in respond/inputs), results, ui (shared primitives)
   lib/            zustand store (cache + background sync), typed API client, form model, logic engine, stats
 backend/    FastAPI app
   app/routers/    auth (accounts, sessions), studio (the signed-in creator's data), public (respondents)

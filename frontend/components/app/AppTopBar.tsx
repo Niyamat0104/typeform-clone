@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Building2, ChevronDown, LayoutGrid, LogOut, Moon, Palette, Sun, UserRound } from "lucide-react";
+import { ChevronDown, LayoutGrid, LogOut, Moon, Palette, Sun, UserRound } from "lucide-react";
 import { useColorMode } from "@/lib/colorMode";
 import { useStore } from "@/lib/store";
 import { Logo } from "@/components/landing/Logo";

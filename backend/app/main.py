@@ -8,6 +8,7 @@ from . import migrate, models  # noqa: F401  (registers tables on Base)
 from .config import settings
 from .database import Base, SessionLocal, engine
 from .routers import auth, public, studio
+from .models import User
 from .services.question_sync import backfill
 
 
@@ -17,6 +18,10 @@ async def lifespan(_app: FastAPI):
     migrate.run(engine)  # adds new columns to tables created by older versions
     with SessionLocal() as db:
         backfill(db)  # fills questions / answers for forms saved before those tables existed
+        empty = db.query(User).first() is None
+    if settings.seed_demo and empty:
+        from .seed import run as seed_demo
+        seed_demo()
     yield
 
 

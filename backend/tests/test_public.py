@@ -190,13 +190,16 @@ def test_address_answer_is_validated_and_stored(client):
     assert r.status_code == 200, r.text
 
 
-def test_every_question_must_be_answered_even_if_not_flagged_required(client):
+def test_required_flag_is_enforced_and_optional_questions_can_be_skipped(client):
     h = signup(client, "o_all@example.com")
-    def opt(c):
-        c["pages"][0]["fields"][0]["required"] = False
-    slug = _published(client, h, mutate=opt)["share"]["slug"]
-    r = client.put(f"/api/v1/public/forms/{slug}/responses/{'m' * 20}", json={"reached": ["p1"], "completed": True, "answers": {"f2": "ava@example.com"}})
-    assert r.status_code == 422
+    def flags(c):
+        c["pages"][0]["fields"][0]["required"] = True    # name
+        c["pages"][0]["fields"][1]["required"] = False   # email
+    slug = _published(client, h, mutate=flags)["share"]["slug"]
+    url = lambda rid: f"/api/v1/public/forms/{slug}/responses/{rid}"
+    body = {"reached": ["p1"], "completed": True}
+    assert client.put(url("rq" * 10), json={**body, "answers": {"f2": "ava@example.com"}}).status_code == 422
+    assert client.put(url("ro" * 10), json={**body, "answers": {"f1": "Ava"}}).status_code == 200
 
 
 def test_video_audio_answer_is_validated(client):

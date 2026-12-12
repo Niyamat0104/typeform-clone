@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import type { Form } from "@/lib/types";
 import { uid } from "@/lib/id";
-import { Toggle, cn, inputCls } from "@/components/ui/ui";
+import { cn, inputCls } from "@/components/ui/ui";
 
 interface Props { form: Form; update: (fn: (f: Form) => void) => void }
 
