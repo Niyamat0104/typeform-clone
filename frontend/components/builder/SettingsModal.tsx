@@ -3,10 +3,8 @@
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import type { Form } from "@/lib/types";
-import { useStore } from "@/lib/store";
 import { allFields } from "@/lib/logic";
-import { Button, Chip, Label, Modal, Toggle, cn, inputCls } from "@/components/ui/ui";
-import Link from "next/link";
+import { Button, Label, Modal, Toggle, cn, inputCls } from "@/components/ui/ui";
 
 const LANGS = [
   ["es", "Español"], ["fr", "Français"], ["de", "Deutsch"], ["pt", "Português"], ["it", "Italiano"],
@@ -16,9 +14,7 @@ const LANGS = [
 export function SettingsModal({ form, update, open, onClose, initialTab = "general" }: { form: Form; update: (fn: (f: Form) => void) => void; open: boolean; onClose: () => void; initialTab?: "general" | "translations" }) {
   const [tab, setTab] = useState<"general" | "translations">(initialTab);
   const [lang, setLang] = useState<string>(form.settings.languages[0]?.code ?? "");
-  const plan = useStore((s) => s.org.plan);
   const s = form.settings;
-  const paid = plan !== "free";
 
   const addLang = (code: string) => {
     const name = LANGS.find(([c]) => c === code)?.[1];
@@ -52,9 +48,9 @@ export function SettingsModal({ form, update, open, onClose, initialTab = "gener
 
       {tab === "general" ? (
         <div className="space-y-5">
-          <Toggle label={<span className="flex items-center gap-2">Remove Askly branding {!paid && <Chip tone="amber">Paid plans</Chip>}</span>}
-            hint={paid ? "Hide the “Powered by Askly” badge on your live form." : <>Available on paid plans. <Link href="/settings/organization" className="text-plum-600 underline">Upgrade</Link></>}
-            checked={s.removeBranding} disabled={!paid} onChange={(v) => update((f) => { f.settings.removeBranding = v; })} />
+          <Toggle label={"Remove Askly branding"}
+            hint="Hide the “Powered by Askly” badge on your live form."
+            checked={s.removeBranding} onChange={(v) => update((f) => { f.settings.removeBranding = v; })} />
           <Toggle label="Show progress bar" checked={s.showProgress} onChange={(v) => update((f) => { f.settings.showProgress = v; })} />
           <Toggle label="Show question numbers" checked={s.showNumbers} onChange={(v) => update((f) => { f.settings.showNumbers = v; })} />
           <div className="rounded-xl border border-line p-4">

@@ -1,23 +1,11 @@
 "use client";
 
-import Link from "next/link";
-import { Lock, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import type { Form, FormResponse } from "@/lib/types";
 import { allFields, answerText, plain } from "@/lib/logic";
 import { fieldSummary, fmtDuration, formStats } from "@/lib/stats";
-import { useStore } from "@/lib/store";
 
 export function Insights({ form, rs }: { form: Form; rs: FormResponse[] }) {
-  const plan = useStore((s) => s.org.plan);
-  if (plan === "free" || plan === "basic")
-    return (
-      <div className="flex flex-col items-center rounded-2xl border border-dashed border-line bg-white px-6 py-16 text-center">
-        <Lock className="text-plum-500" size={30} />
-        <h3 className="mt-4 text-lg font-semibold">Smart Insights is on higher plans</h3>
-        <p className="mt-2 max-w-md text-[14px] text-ink/60">Summarize and interpret your data automatically. Upgrade to Plus or Business to unlock it.</p>
-        <Link href="/settings/organization" className="mt-5 rounded-lg bg-plum-600 px-4 py-2.5 text-[14px] font-medium text-white">See plans</Link>
-      </div>
-    );
   const s = formStats(form, rs);
   const out: string[] = [];
   if (!rs.length) out.push("No responses yet. Insights appear once people start answering.");
