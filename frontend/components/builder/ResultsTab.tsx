@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Check, Copy, Share2 } from "lucide-react";
 import { useForm } from "@/lib/useForm";
 import { useStore } from "@/lib/store";
+import { useLive } from "@/lib/useSession";
 import { Button, Empty, cn, copyText } from "@/components/ui/ui";
 import { Performance } from "@/components/results/Performance";
 import { Summary } from "@/components/results/Summary";
@@ -14,6 +15,7 @@ const TABS = [["performance", "Form performance"], ["summary", "Response summary
 
 export function ResultsTab({ id }: { id: string }) {
   const { form, update } = useForm(id);
+  useLive();
   const all = useStore((s) => s.responses);
   const addDemo = useStore((s) => s.addDemoResponses);
   const [tab, setTab] = useState<(typeof TABS)[number][0]>("performance");

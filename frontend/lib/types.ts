@@ -168,6 +168,8 @@ export interface Theme {
 export interface FormSettings {
   removeBranding: boolean;
   closeDate?: string;
+  /** closeDate as epoch ms, so the server can enforce it */
+  closeAt?: number;
   closedMessage: string;
   showProgress: boolean;
   showNumbers: boolean;
@@ -264,8 +266,11 @@ export interface Org {
 }
 
 export interface User {
+  id: number;
   name: string;
   email: string;
+  termsAcceptedAt?: string | null;
+  onboardingCompletedAt?: string | null;
   prefs: { product: boolean; tips: boolean; newsletter: boolean };
 }
 

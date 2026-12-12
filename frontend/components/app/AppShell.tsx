@@ -4,7 +4,9 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Building2, ChevronDown, FileText, LogOut, Plus, Settings, UserRound, Users, Workflow, Check, Pencil, Trash2 } from "lucide-react";
-import { useStore, useHydrated } from "@/lib/store";
+import { useStore } from "@/lib/store";
+import { useBoot } from "@/lib/useSession";
+import { SyncToast } from "./SyncStatus";
 import { Logo } from "@/components/landing/Logo";
 import { cn, Modal, Button, inputCls } from "@/components/ui/ui";
 
@@ -15,7 +17,7 @@ const nav = [
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const hydrated = useHydrated();
+  const status = useBoot();
   const router = useRouter();
   const path = usePathname();
   const user = useStore((s) => s.user);
@@ -26,10 +28,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [wsModal, setWsModal] = useState<{ id?: string; name: string } | null>(null);
 
   useEffect(() => {
-    if (hydrated && !user) router.replace("/signup");
-  }, [hydrated, user, router]);
+    if (status === "anon") router.replace("/login");
+    else if (status === "ready" && user && !user.onboardingCompletedAt) router.replace("/onboarding");
+  }, [status, user, router]);
 
-  if (!hydrated || !user) return <div className="min-h-screen bg-paper" />;
+  if (status !== "ready" || !user || !user.onboardingCompletedAt) return <div className="min-h-screen bg-paper" />;
   const initials = user.name.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase();
 
   return (
@@ -52,7 +55,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </div>
                 <MenuLink href="/settings/account" icon={UserRound} onClick={() => setMenu(false)}>Account settings</MenuLink>
                 <MenuLink href="/settings/organization" icon={Building2} onClick={() => setMenu(false)}>Organization settings</MenuLink>
-                <button onClick={() => { logout(); router.push("/"); }} className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-[14px] hover:bg-lilac">
+                <button onClick={async () => { await logout(); router.push("/"); }} className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-[14px] hover:bg-lilac">
                   <LogOut size={16} /> Log out
                 </button>
               </div>
@@ -100,6 +103,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main className="min-w-0 flex-1 px-4 py-6 md:px-10 md:py-8">{children}</main>
       </div>
 
+      <SyncToast />
       <Modal
         open={!!wsModal}
         onClose={() => setWsModal(null)}

@@ -4,13 +4,15 @@ import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Check, Link2, Play } from "lucide-react";
-import { useStore, useHydrated } from "@/lib/store";
+import { useStore } from "@/lib/store";
+import { useBoot } from "@/lib/useSession";
+import { SaveIndicator, SyncToast } from "@/components/app/SyncStatus";
 import { useForm } from "@/lib/useForm";
 import { Button, Chip, Modal, cn, copyText } from "@/components/ui/ui";
 
 export function BuilderShell({ children }: { children: React.ReactNode }) {
   const { id } = useParams<{ id: string }>();
-  const hydrated = useHydrated();
+  const status = useBoot();
   const router = useRouter();
   const path = usePathname();
   const user = useStore((s) => s.user);
@@ -19,10 +21,11 @@ export function BuilderShell({ children }: { children: React.ReactNode }) {
   const [publishOpen, setPublishOpen] = useState(false);
 
   useEffect(() => {
-    if (hydrated && !user) router.replace("/signup");
-  }, [hydrated, user, router]);
+    if (status === "anon") router.replace("/login");
+    else if (status === "ready" && user && !user.onboardingCompletedAt) router.replace("/onboarding");
+  }, [status, user, router]);
 
-  if (!hydrated) return <div className="min-h-screen bg-paper" />;
+  if (status !== "ready") return <div className="min-h-screen bg-paper" />;
   if (!form)
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-paper">
@@ -68,6 +71,7 @@ export function BuilderShell({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
         <div className="flex items-center justify-end gap-2">
+          <SaveIndicator />
           {published && (
             <button
               onClick={() => { copyText(url); setCopied(true); setTimeout(() => setCopied(false), 1500); }}
@@ -90,6 +94,7 @@ export function BuilderShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <div className="min-h-0 flex-1">{children}</div>
+      <SyncToast />
 
       <Modal open={publishOpen} onClose={() => setPublishOpen(false)} title="Publish your form" width="max-w-md"
         footer={<><Button variant="secondary" onClick={() => setPublishOpen(false)}>Not yet</Button><Button onClick={publish}>Publish</Button></>}>

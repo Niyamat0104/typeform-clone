@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { BarChart3, Copy, ExternalLink, FilePlus2, LayoutGrid, List, MoreHorizontal, Pencil, Plus, Search, Sparkles, Trash2 } from "lucide-react";
 import { useStore } from "@/lib/store";
+import { useLive } from "@/lib/useSession";
 import { Button, Chip, Empty, Modal, cn, copyText, inputCls } from "@/components/ui/ui";
 import { generateForm } from "@/lib/ai";
 import { newForm } from "@/lib/formFactory";
@@ -22,6 +23,7 @@ const TEMPLATES = [
 export default function FormsPage() {
   const router = useRouter();
   const { forms, responses, activeWorkspaceId, workspaces, deleteForm, duplicateForm, createBlankForm, addForm } = useStore();
+  useLive();
   const ws = workspaces.find((w) => w.id === activeWorkspaceId);
   const [q, setQ] = useState("");
   const [view, setView] = useState<"grid" | "list">("grid");

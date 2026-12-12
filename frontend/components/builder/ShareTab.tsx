@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, ChevronDown, Code2, Copy, ExternalLink, Link2, Mail, Share2 } from "lucide-react";
 import { useForm } from "@/lib/useForm";
+import { useStore } from "@/lib/store";
 import { Button, Label, cn, copyText, inputCls } from "@/components/ui/ui";
 import type { Form } from "@/lib/types";
 
@@ -39,6 +40,9 @@ export function ShareTab({ id }: { id: string }) {
   const [all, setAll] = useState(false);
   const [mode, setMode] = useState<"link" | "email" | "website">("link");
   const [launch, setLaunch] = useState(false);
+  const setSlug = useStore((st) => st.setSlug);
+  const [draft, setDraft] = useState<string | null>(null);
+  const [slugMsg, setSlugMsg] = useState<{ ok: boolean; text: string } | null>(null);
   if (!form) return null;
   const sh = form.share;
   const origin = typeof window !== "undefined" ? location.origin : "";
@@ -162,8 +166,17 @@ export function ShareTab({ id }: { id: string }) {
                 <Label>Custom link ending</Label>
                 <div className="flex items-center rounded-lg border border-line text-[13px] focus-within:border-plum-500">
                   <span className="whitespace-nowrap pl-3 text-ink/45">/f/</span>
-                  <input aria-label="Custom link ending" value={sh.slug} onChange={(e) => update((f) => { f.share.slug = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40) || f.id.slice(5, 13); })} className="w-full bg-transparent px-1 py-2 outline-none" />
+                  <input aria-label="Custom link ending" value={draft ?? sh.slug} onChange={(e) => { setDraft(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40)); setSlugMsg(null); }} className="w-full bg-transparent px-1 py-2 outline-none" />
+                  <button
+                    disabled={draft === null || draft === sh.slug || draft.length < 3}
+                    onClick={async () => {
+                      try { await setSlug(form.id, draft!); setDraft(null); setSlugMsg({ ok: true, text: "Link updated" }); }
+                      catch (e) { setSlugMsg({ ok: false, text: e instanceof Error ? e.message : "Couldn't save" }); }
+                    }}
+                    className="mr-1 rounded-md bg-plum-600 px-2.5 py-1 text-[12px] font-medium text-white disabled:opacity-40"
+                  >Save</button>
                 </div>
+                {slugMsg && <p role="status" className={cn("mt-1 text-[12px]", slugMsg.ok ? "text-emerald-600" : "text-red-600")}>{slugMsg.text}</p>}
               </div>
               {mode === "website" && (
                 <>

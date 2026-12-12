@@ -61,8 +61,8 @@ export function SettingsModal({ form, update, open, onClose }: { form: Form; upd
             <Label>Schedule a close date</Label>
             <p className="mb-2 text-[13px] text-ink/55">After this date and time the form stops accepting responses.</p>
             <div className="flex flex-wrap items-center gap-2">
-              <input type="datetime-local" aria-label="Close date" className={cn(inputCls, "w-auto")} value={s.closeDate ?? ""} onChange={(e) => update((f) => { f.settings.closeDate = e.target.value || undefined; })} />
-              {s.closeDate && <button onClick={() => update((f) => { f.settings.closeDate = undefined; })} className="text-[13px] text-red-600">Clear</button>}
+              <input type="datetime-local" aria-label="Close date" className={cn(inputCls, "w-auto")} value={s.closeDate ?? ""} onChange={(e) => update((f) => { f.settings.closeDate = e.target.value || undefined; f.settings.closeAt = e.target.value ? new Date(e.target.value).getTime() : undefined; })} />
+              {s.closeDate && <button onClick={() => update((f) => { f.settings.closeDate = undefined; f.settings.closeAt = undefined; })} className="text-[13px] text-red-600">Clear</button>}
             </div>
             <div className="mt-3"><Label>Message when closed</Label><input className={inputCls} value={s.closedMessage} onChange={(e) => update((f) => { f.settings.closedMessage = e.target.value; })} /></div>
           </div>

@@ -5,8 +5,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Check, ChevronDown, ChevronUp, Globe } from "lucide-react";
 import type { AnswerValue, Ending, Field, Form, Media, Page } from "@/lib/types";
 import { RADIUS_PX } from "@/lib/themes";
-import { useStore } from "@/lib/store";
-import { uid } from "@/lib/id";
+import { responseId } from "@/lib/id";
+import { publicApi, type ResponsePayload } from "@/lib/publicApi";
 import { allFields, fieldNumber, initialVars, isAnswered, pipe, resolveNext, type Ctx } from "@/lib/logic";
 import { FieldInput } from "./Inputs";
 
@@ -42,9 +42,6 @@ function validate(field: Field, v: AnswerValue): string | undefined {
 }
 
 export function FormRunner({ form, mode, compact, hidden: hiddenProp, embed }: RunnerProps) {
-  const startResponse = useStore((s) => s.startResponse);
-  const patchResponse = useStore((s) => s.patchResponse);
-  const completeResponse = useStore((s) => s.completeResponse);
   const theme = form.theme;
   const live = mode === "live";
 
@@ -66,6 +63,10 @@ export function FormRunner({ form, mode, compact, hidden: hiddenProp, embed }: R
   const [now] = useState(() => Date.now());
   const reached = useRef<string[]>([]);
   const startedAt = useRef(0);
+  const submitting = useRef(false);
+  const [sending, setSending] = useState(false);
+  const [formError, setFormError] = useState("");
+  const slug = form.share.slug;
 
   const tr = useCallback(
     (key: string, fallback: string) => (lang === "en" ? fallback : form.settings.translations[lang]?.[key] || fallback),
@@ -77,16 +78,21 @@ export function FormRunner({ form, mode, compact, hidden: hiddenProp, embed }: R
   const ending: Ending | undefined = stage.kind === "ending" ? form.endings.find((e) => e.id === stage.id) : undefined;
   const mobile = !!compact;
 
+  /** progress is saved as the respondent goes; a hiccup here must never interrupt them */
+  const sendProgress = (payload: Partial<ResponsePayload>) => {
+    if (!respRef.current) return;
+    publicApi.saveResponse(slug, respRef.current, {
+      answers: {}, reached: reached.current, vars: {}, hidden, lang, startedAt: startedAt.current,
+      device: typeof window !== "undefined" && window.innerWidth < 640 ? "mobile" : "desktop",
+      ...payload,
+    }).catch(() => {});
+  };
+
   const begin = () => {
     startedAt.current = Date.now();
     if (live) {
-      const id = uid("r");
-      respRef.current = id;
-      startResponse({
-        id, formId: form.id, startedAt: Date.now(), completed: false, answers: {}, reached: [],
-        lang, hidden, vars: initialVars(form),
-        device: typeof window !== "undefined" && window.innerWidth < 640 ? "mobile" : "desktop",
-      });
+      respRef.current = responseId();
+      sendProgress({ vars: initialVars(form) });
     }
   };
 
@@ -108,34 +114,55 @@ export function FormRunner({ form, mode, compact, hidden: hiddenProp, embed }: R
     setStage({ kind: "page", id: first.id });
   };
 
-  const submitPage = () => {
-    if (!page) return;
+  const submitPage = async () => {
+    if (!page || submitting.current) return;
     const errs: Record<string, string> = {};
     for (const f of page.fields) {
       const e = validate(f, answers[f.id]);
       if (e) errs[f.id] = e;
     }
     setErrors(errs);
+    setFormError("");
     if (Object.keys(errs).length) return;
 
     const { next, vars: nv } = resolveNext(form, page.id, ctx);
+    if (next.kind === "page") {
+      reached.current = [...new Set([...reached.current, next.id])];
+      sendProgress({ answers, vars: nv });
+      setVars(nv);
+      setDir(1);
+      setHistory((h) => [...h, page.id]);
+      setStage(next);
+      return;
+    }
+
+    const end = form.endings.find((e) => e.id === next.id) ?? form.endings[0];
+    if (respRef.current) {
+      // the final submit is validated by the server: only show the ending once it is accepted
+      submitting.current = true;
+      setSending(true);
+      try {
+        await publicApi.saveResponse(slug, respRef.current, {
+          answers, reached: reached.current, vars: nv, hidden, lang, startedAt: startedAt.current,
+          device: window.innerWidth < 640 ? "mobile" : "desktop", completed: true, endingId: end?.id,
+        });
+      } catch (e) {
+        submitting.current = false;
+        setSending(false);
+        setFormError(e instanceof Error ? e.message : "Couldn't submit your answers. Please try again.");
+        return;
+      }
+      setSending(false);
+    }
     setVars(nv);
     setDir(1);
     setHistory((h) => [...h, page.id]);
-    if (next.kind === "page") {
-      reached.current = [...new Set([...reached.current, next.id])];
-      if (respRef.current) patchResponse(respRef.current, { answers, reached: reached.current, vars: nv });
-      setStage(next);
-    } else {
-      const end = form.endings.find((e) => e.id === next.id) ?? form.endings[0];
-      if (respRef.current) completeResponse(respRef.current, { answers, reached: reached.current, vars: nv, endingId: end?.id });
-      if (end) {
-        setStage({ kind: "ending", id: end.id });
-        if (end.kind === "redirect" && end.redirectUrl && live) {
-          setTimeout(() => {
-            try { (window.top ?? window).location.href = end.redirectUrl!; } catch { window.location.href = end.redirectUrl!; }
-          }, 1200);
-        }
+    if (end) {
+      setStage({ kind: "ending", id: end.id });
+      if (end.kind === "redirect" && end.redirectUrl && live) {
+        setTimeout(() => {
+          try { (window.top ?? window).location.href = end.redirectUrl!; } catch { window.location.href = end.redirectUrl!; }
+        }, 1200);
       }
     }
   };
@@ -165,7 +192,7 @@ export function FormRunner({ form, mode, compact, hidden: hiddenProp, embed }: R
       if (t.tagName === "TEXTAREA" && e.shiftKey) return;
       if (t.tagName === "BUTTON" && !t.dataset.ok) return;
       if (stage.kind === "welcome") { e.preventDefault(); startFromWelcome(); }
-      else if (stage.kind === "page") { e.preventDefault(); submitPage(); }
+      else if (stage.kind === "page") { e.preventDefault(); void submitPage(); }
     };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
@@ -262,7 +289,7 @@ export function FormRunner({ form, mode, compact, hidden: hiddenProp, embed }: R
                           field={f}
                           value={answers[f.id]}
                           onChange={(v) => { setAnswers((a) => ({ ...a, [f.id]: v })); setErrors((e) => ({ ...e, [f.id]: "" })); }}
-                          onSubmit={() => submitRef.current()}
+                          onSubmit={() => void submitRef.current()}
                           theme={theme}
                           autoFocus={idx === 0}
                           tr={tr}
@@ -279,12 +306,13 @@ export function FormRunner({ form, mode, compact, hidden: hiddenProp, embed }: R
             );
           })}
           <div className="flex items-center gap-4">
-            <button data-ok onClick={submitPage} className="inline-flex items-center gap-2 px-5 py-2.5 text-[20px] font-medium transition hover:opacity-90" style={btnStyle}>
-              {page.fields.length === 1 && page.fields[0].type === "statement" ? page.fields[0].buttonText || "Continue" : tr("ok", "OK")}
+            <button data-ok onClick={() => void submitPage()} disabled={sending} className="inline-flex items-center gap-2 px-5 py-2.5 text-[20px] font-medium transition hover:opacity-90 disabled:opacity-60" style={btnStyle}>
+              {sending ? "Submitting…" : page.fields.length === 1 && page.fields[0].type === "statement" ? page.fields[0].buttonText || "Continue" : tr("ok", "OK")}
               <Check size={20} />
             </button>
             <span className="hidden text-[14px] opacity-60 md:inline" style={{ color: theme.question }}>press <b>Enter ↵</b></span>
           </div>
+          {formError && <p role="alert" className="inline-block rounded bg-red-500/90 px-3 py-1 text-[14px] text-white">{formError}</p>}
         </motion.div>
       )}
 
@@ -378,7 +406,7 @@ export function FormRunner({ form, mode, compact, hidden: hiddenProp, embed }: R
           {stage.kind === "page" && (
             <div className="flex overflow-hidden rounded-md" style={{ background: theme.button, color: theme.buttonText }}>
               <button aria-label="Previous question" onClick={goBack} className="p-1.5 hover:opacity-80"><ChevronUp size={18} /></button>
-              <button aria-label="Next question" onClick={submitPage} className="p-1.5 hover:opacity-80"><ChevronDown size={18} /></button>
+              <button aria-label="Next question" onClick={() => void submitPage()} className="p-1.5 hover:opacity-80"><ChevronDown size={18} /></button>
             </div>
           )}
           {brand && (

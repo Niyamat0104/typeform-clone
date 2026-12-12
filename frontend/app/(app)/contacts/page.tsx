@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { Download, Search, Trash2, Users, X } from "lucide-react";
 import { useStore } from "@/lib/store";
+import { useLive } from "@/lib/useSession";
 import { Button, Chip, Empty, cn, inputCls } from "@/components/ui/ui";
 
 export default function Contacts() {
   const { contacts, forms, updateContact, deleteContact } = useStore();
+  useLive();
   const [q, setQ] = useState("");
   const [tag, setTag] = useState<Record<string, string>>({});
   const list = contacts.filter((c) => (c.email + c.name + c.company + c.tags.join(" ")).toLowerCase().includes(q.toLowerCase()));

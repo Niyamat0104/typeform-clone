@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Plus, Trash2, Workflow } from "lucide-react";
 import { useStore } from "@/lib/store";
+import { useLive } from "@/lib/useSession";
 import { allFields, plain } from "@/lib/logic";
 import { uid } from "@/lib/id";
 import { Button, Empty, Label, Modal, Toggle, inputCls } from "@/components/ui/ui";
@@ -17,6 +18,7 @@ const ACTIONS: { id: Automation["action"]; label: string; ph: string }[] = [
 
 export default function Automations() {
   const { automations, forms, addAutomation, updateAutomation, deleteAutomation } = useStore();
+  useLive();
   const [open, setOpen] = useState(false);
   const blank = (): Automation => ({ id: uid("au"), name: "", enabled: true, formId: forms[0]?.id ?? "", action: "tag", actionValue: "", runs: [] });
   const [draft, setDraft] = useState<Automation>(blank());

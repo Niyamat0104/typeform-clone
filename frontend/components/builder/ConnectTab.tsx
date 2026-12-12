@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Plug, Search } from "lucide-react";
 import { useForm } from "@/lib/useForm";
 import { useStore } from "@/lib/store";
+import { useLive } from "@/lib/useSession";
 import { Button, Chip, Modal, Label, cn, inputCls } from "@/components/ui/ui";
 
 interface Integration { id: string; name: string; cat: string; blurb: string; color: string; fields: { key: string; label: string; ph: string }[] }
@@ -23,6 +24,7 @@ const INTEGRATIONS: Integration[] = [
 
 export function ConnectTab({ id }: { id: string }) {
   const { form, update } = useForm(id);
+  useLive();
   const activity = useStore((s) => s.activity);
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<Integration | null>(null);
