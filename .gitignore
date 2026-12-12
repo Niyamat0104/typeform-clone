@@ -1,0 +1,14 @@
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# DB and env
+*.db
+.env
+.env.local
+
+# Node
+node_modules/
+.next/
