@@ -6,7 +6,8 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Copy, GripVertical, MoreHorizontal, Plus, SplitSquareVertical, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Copy, GripVertical, Lightbulb, MoreHorizontal, Plus, SplitSquareVertical, Trash2 } from "lucide-react";
 import type { Field, Form } from "@/lib/types";
 import { TYPE_BY_ID } from "@/lib/questionTypes";
 import { fieldNumber, plain } from "@/lib/logic";
@@ -65,17 +66,18 @@ function Row({ f, form, sel, setSel, update }: { f: Field; form: Form; sel: Sel;
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 }}
-      className={cn("group relative flex items-center gap-1.5 rounded-lg border px-1.5 py-2", active ? "border-plum-500 bg-lilac" : "border-transparent hover:bg-lilac/60")}
+      className={cn("group relative flex items-center gap-1 rounded-xl border bg-surface px-2 py-3 transition-colors", active ? "border-plum-500 ring-1 ring-plum-500/40" : "border-line hover:border-plum-400/60")}
     >
       <button {...attributes} {...listeners} aria-label={`Drag ${f.title}`} className="cursor-grab touch-none rounded p-0.5 text-ink/30 hover:text-ink/70 active:cursor-grabbing">
-        <GripVertical size={15} />
+        <GripVertical size={14} />
       </button>
       <button onClick={() => setSel({ kind: "field", id: f.id })} className="flex min-w-0 flex-1 items-center gap-2 text-left" aria-label={`Edit question: ${f.title}`}>
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-white" style={{ background: meta.color }}><meta.icon size={14} /></span>
+        <span className="flex shrink-0 items-center gap-2.5 rounded-lg bg-lilac-border/70 px-2.5 py-1.5 text-ink" title={meta.label}>
+          <meta.icon size={17} style={{ color: meta.color }} />
+          <span className="min-w-[10px] text-[15px] font-medium">{f.type === "statement" ? "–" : fieldNumber(form, f.id)}</span>
+        </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] font-medium">
-            <span className="mr-1.5 text-ink/40">{f.type === "statement" ? "–" : fieldNumber(form, f.id)}</span>{plain(f.title) || "Untitled"}
-          </span>
+          <span className="line-clamp-2 text-[15px] leading-snug text-ink/65">{plain(f.title) || "Untitled"}</span>
           {form.logic.some((l) => l.pageId === page.id) && page.fields[page.fields.length - 1].id === f.id && (
             <span className="text-[11px] text-plum-600">has logic</span>
           )}
@@ -140,7 +142,7 @@ export function Outline({ form, sel, setSel, update, onAdd, onDropEntry }: Props
 
   return (
     <section className="flex min-h-0 flex-1 flex-col rounded-2xl border border-line bg-surface" aria-label="Form outline">
-      <h2 className="px-5 pb-1 pt-4 text-[15px] font-semibold">Pages</h2>
+      <h2 className="px-5 pb-2 pt-5 text-[17px] font-semibold">Pages</h2>
       <div
         className="min-h-0 flex-1 overflow-y-auto p-3"
         onDragOver={(e) => { if (hasDragEntry(e.dataTransfer)) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; } }}
@@ -170,11 +172,11 @@ export function Outline({ form, sel, setSel, update, onAdd, onDropEntry }: Props
 
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-            <div className="space-y-1.5">
+            <div className="space-y-3">
               {form.pages.map((p) => (
                 <div key={p.id}
                   onDragOver={(e) => { if (hasDragEntry(e.dataTransfer)) { e.preventDefault(); setDropAt(p.fields[0].id); } }}
-                  className={cn("rounded-xl", p.fields.length > 1 && "border-l-4 border-plum-400/60 bg-lilac/40 pl-1", dropAt === p.fields[0].id && "border-t-2 border-t-plum-500 pt-1")}>
+                  className={cn("rounded-xl", p.fields.length > 1 && "border-l-4 border-plum-400/60 bg-lilac/40 pl-1", dropAt === p.fields[0].id && "shadow-[0_-3px_0_0_var(--color-plum-500)]")}>
                   {p.fields.length > 1 && <p className="px-2 pt-1 text-[10px] font-semibold uppercase tracking-wide text-plum-600">Same page</p>}
                   {p.fields.map((f) => <Row key={f.id} f={f} form={form} sel={sel} setSel={setSel} update={update} />)}
                 </div>
@@ -182,7 +184,6 @@ export function Outline({ form, sel, setSel, update, onAdd, onDropEntry }: Props
             </div>
           </SortableContext>
         </DndContext>
-        <p className="mt-2 px-1 text-[11px] text-ink/40">Tip: drag questions to reorder them. Drag one to the right onto another to put both on one page. You can also drag an element from Add content straight into this list.</p>
 
         <div onDragOver={(e) => { if (hasDragEntry(e.dataTransfer)) { e.preventDefault(); setDropAt(null); } }}
           className={cn("mt-2 rounded-lg border-2 border-transparent text-center text-[12px] text-plum-600 transition", dropAt === null && "border-dashed border-plum-500 py-3")}>
@@ -193,6 +194,10 @@ export function Outline({ form, sel, setSel, update, onAdd, onDropEntry }: Props
         </button>
 
       </div>
+      <Link href={`/forms/${form.id}/workflow`} className="mx-3 mb-3 flex items-center justify-between gap-3 rounded-xl border border-dashed border-line px-4 py-3.5 hover:bg-lilac/50">
+        <span className="flex items-center gap-3 text-[15px] font-semibold leading-snug"><Lightbulb size={20} className="shrink-0" /> Personalize with branching</span>
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface"><ArrowRight size={17} /></span>
+      </Link>
     </section>
   );
 }
