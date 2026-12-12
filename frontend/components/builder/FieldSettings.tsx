@@ -2,10 +2,11 @@
 
 import { Copy, GitBranch, Trash2 } from "lucide-react";
 import type { Field, FieldType, Form } from "@/lib/types";
-import { CHOICE_TYPES, TYPES, TYPE_BY_ID, mkChoice } from "@/lib/questionTypes";
+import { CHOICE_TYPES, TYPE_BY_ID, mkChoice } from "@/lib/questionTypes";
 import { allFields } from "@/lib/logic";
 import { uid } from "@/lib/id";
 import { Label, Toggle as BaseToggle, cn, inputCls } from "@/components/ui/ui";
+import { TypePicker } from "./TypePicker";
 import { MediaControl } from "./MediaControl";
 import type { Sel } from "./Outline";
 
@@ -91,14 +92,7 @@ export function FieldSettings({ form, sel, setSel, update, openLogic }: Props) {
   return (
     <Panel title="Question settings">
       <Section title="Answer">
-        <div className="relative">
-          <span className="pointer-events-none absolute left-2.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg bg-lilac-border/70"><meta.icon size={17} style={{ color: meta.color }} /></span>
-          <select aria-label="Question type" value={f.type} onChange={(e) => changeType(e.target.value as FieldType)} className={cn(inputCls, "h-12 rounded-xl pl-14 text-[16px] text-ink/70 shadow-sm")}>
-          {[...new Set(TYPES.map((t) => t.group))].map((g) => (
-            <optgroup key={g} label={g}>{TYPES.filter((t) => t.group === g).map((t) => <option key={t.type} value={t.type}>{t.label}</option>)}</optgroup>
-          ))}
-        </select>
-        </div>
+        <TypePicker value={f.type} onChange={changeType} />
         <p className="text-[12px] text-ink/50">{meta.blurb}</p>
       </Section>
 
