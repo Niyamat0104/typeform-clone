@@ -13,8 +13,8 @@ const LANGS = [
   ["hi", "हिन्दी"], ["ja", "日本語"], ["zh", "中文"], ["ar", "العربية"], ["nl", "Nederlands"],
 ] as const;
 
-export function SettingsModal({ form, update, open, onClose }: { form: Form; update: (fn: (f: Form) => void) => void; open: boolean; onClose: () => void }) {
-  const [tab, setTab] = useState<"general" | "translations">("general");
+export function SettingsModal({ form, update, open, onClose, initialTab = "general" }: { form: Form; update: (fn: (f: Form) => void) => void; open: boolean; onClose: () => void; initialTab?: "general" | "translations" }) {
+  const [tab, setTab] = useState<"general" | "translations">(initialTab);
   const [lang, setLang] = useState<string>(form.settings.languages[0]?.code ?? "");
   const plan = useStore((s) => s.org.plan);
   const s = form.settings;

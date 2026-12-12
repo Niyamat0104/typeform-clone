@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Monitor, Plus, Smartphone, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import type { Choice, Field, Form, Media } from "@/lib/types";
 import { RADIUS_PX } from "@/lib/themes";
 import { fieldNumber } from "@/lib/logic";
@@ -40,11 +40,10 @@ interface Props {
   setSel: (s: Sel) => void;
   update: (fn: (f: Form) => void) => void;
   device: "desktop" | "mobile";
-  setDevice: (d: "desktop" | "mobile") => void;
   onAddToPage: (pageId: string) => void;
 }
 
-export function Canvas({ form, sel, setSel, update, device, setDevice, onAddToPage }: Props) {
+export function Canvas({ form, sel, setSel, update, device, onAddToPage }: Props) {
   const t = form.theme;
   const mobile = device === "mobile";
   const answerStyle = { color: t.answer, borderColor: t.answer };
@@ -234,24 +233,16 @@ export function Canvas({ form, sel, setSel, update, device, setDevice, onAddToPa
   );
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col bg-[#ece8f0]">
+    <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-line bg-[#ece8f0]">
       <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto p-4 md:p-8">
         <div
           className={cn("relative flex overflow-hidden shadow-xl transition-all", mobile ? "h-[min(720px,100%)] w-[375px] rounded-[28px] border-[8px] border-ink/80" : "h-full w-full max-w-[1100px] rounded-xl")}
-          style={{ background: t.background, fontFamily: t.font, backgroundImage: (media?.layout === "wallpaper" ? media.src : t.bgImage) ? `url("${media?.layout === "wallpaper" ? media.src : t.bgImage}")` : undefined, backgroundSize: "cover", backgroundPosition: "center" }}
+          style={{ backgroundColor: t.background, fontFamily: t.font, backgroundImage: (media?.layout === "wallpaper" ? media.src : t.bgImage) ? `url("${media?.layout === "wallpaper" ? media.src : t.bgImage}")` : undefined, backgroundSize: "cover", backgroundPosition: "center" }}
         >
           {t.logo && <img src={t.logo} alt="Logo" className={cn("absolute top-4 z-10 max-h-9 max-w-[140px] object-contain", t.logoAlign === "left" ? "left-5" : t.logoAlign === "right" ? "right-5" : "left-1/2 -translate-x-1/2")} />}
           <div className={cn("flex min-w-0 flex-1 items-center overflow-y-auto", side === "split-left" && "order-2")}>{body}</div>
           {side && media && <div className="w-1/2 shrink-0"><MediaPreview m={media} mobile={false} /></div>}
         </div>
-      </div>
-      <div className="flex items-center justify-center gap-1 border-t border-line bg-white py-2">
-        {([["desktop", Monitor], ["mobile", Smartphone]] as const).map(([d, Icon]) => (
-          <button key={d} onClick={() => setDevice(d)} aria-pressed={device === d} aria-label={`${d} preview`}
-            className={cn("flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] capitalize", device === d ? "bg-lilac font-medium text-plum-600" : "text-ink/55 hover:bg-lilac")}>
-            <Icon size={15} /> {d}
-          </button>
-        ))}
       </div>
     </div>
   );

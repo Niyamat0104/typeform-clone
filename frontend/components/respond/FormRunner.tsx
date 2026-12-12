@@ -347,7 +347,7 @@ export function FormRunner({ form, mode, compact, hidden: hiddenProp, embed }: R
     <div
       className="relative flex h-full min-h-[480px] w-full flex-col overflow-hidden"
       style={{
-        background: theme.background,
+        backgroundColor: theme.background,
         fontFamily: theme.font,
         backgroundImage: bg ? `url("${bg}")` : undefined,
         backgroundSize: "cover",

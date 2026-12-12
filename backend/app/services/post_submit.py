@@ -60,7 +60,8 @@ def process_completion(db: Session, form: Form, resp: FormResponse) -> list[tupl
     uid, ref = form.user_id, form.ref or ""
     email, name, phone, company = _contact_info(form.content, resp.answers)
 
-    if email and "@" in email:
+    sync = (form.content.get("settings") or {}).get("syncContacts", True) is not False  # owner can switch it off
+    if sync and email and "@" in email:
         key = email.lower()
         existing = db.scalar(select(Contact).where(Contact.user_id == uid, Contact.email_key == key))
         if existing:

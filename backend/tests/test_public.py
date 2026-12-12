@@ -111,3 +111,10 @@ def test_public_write_rate_limit(client):
     slug = _published(client, h)["share"]["slug"]
     codes = [client.put(f"/api/v1/public/forms/{slug}/responses/{i:020d}", json={"reached": ["p1"], "answers": {"f1": "x"}}).status_code for i in range(130)]
     assert 429 in codes
+
+
+def test_sync_to_contacts_can_be_switched_off(client):
+    h = signup(client)
+    slug = _published(client, h, mutate=lambda c: c["settings"].update(syncContacts=False))["share"]["slug"]
+    client.put(f"/api/v1/public/forms/{slug}/responses/{'k' * 20}", json={"reached": ["p1"], "completed": True, "answers": _answers()})
+    assert client.get("/api/v1/studio/live", headers=h).json()["contacts"] == []

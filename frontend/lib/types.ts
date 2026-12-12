@@ -177,6 +177,8 @@ export interface FormSettings {
   languages: { code: string; name: string }[];
   translations: Record<string, Record<string, string>>;
   reportShared: boolean;
+  /** add respondents to Contacts automatically (default on) */
+  syncContacts?: boolean;
 }
 
 export interface ShareConfig {

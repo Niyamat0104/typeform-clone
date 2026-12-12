@@ -13,7 +13,7 @@ from ..models import (
 )
 from ..schemas.auth import UserOut
 from ..schemas.studio import (
-    AutomationIn, AutomationPatch, BulkResponses, ContactPatch, FormCreate, FormSave, IdList, SettingsIn, SlugIn,
+    AutomationIn, AutomationPatch, BulkResponses, ContactIn, ContactPatch, FormCreate, FormSave, IdList, SettingsIn, SlugIn,
     ThemesIn, WorkspaceIn, WorkspaceRename,
 )
 from ..services.form_content import clean_content, publish_problem
@@ -268,6 +268,29 @@ def _owned_contact(db: Session, user: User, cid: str) -> Contact:
     if c is None:
         raise HTTPException(404, "Contact not found")
     return c
+
+
+MAX_CONTACTS = 20_000
+
+
+@router.post("/contacts", status_code=201)
+def add_contact(body: ContactIn, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    if db.scalar(select(func.count()).select_from(Contact).where(Contact.user_id == user.id)) >= MAX_CONTACTS:
+        raise HTTPException(400, f"You can have up to {MAX_CONTACTS} contacts")
+    key = body.email.lower()
+    if db.scalar(select(Contact.id).where(Contact.user_id == user.id, Contact.email_key == key)):
+        raise HTTPException(409, "A contact with this email already exists")
+    c = Contact(
+        id="ct" + secrets.token_hex(8), user_id=user.id, email=body.email, email_key=key,
+        name=body.name.strip(), phone=body.phone.strip(), company=body.company.strip(), form_ref="", tags=[],
+    )
+    db.add(c)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "A contact with this email already exists")
+    return contact_out(c)
 
 
 @router.patch("/contacts/{cid}")

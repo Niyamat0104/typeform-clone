@@ -81,6 +81,7 @@ export function Modal({
   open,
   onClose,
   title,
+  header,
   children,
   width = "max-w-xl",
   footer,
@@ -88,6 +89,8 @@ export function Modal({
   open: boolean;
   onClose: () => void;
   title?: ReactNode;
+  /** replaces the title (e.g. to show tabs) */
+  header?: ReactNode;
   children: ReactNode;
   width?: string;
   footer?: ReactNode;
@@ -104,7 +107,7 @@ export function Modal({
       <div className="absolute inset-0 bg-black/45" onClick={onClose} />
       <div className={cn("relative flex max-h-[90vh] w-full flex-col rounded-2xl bg-white shadow-2xl", width)}>
         <div className="flex items-center justify-between border-b border-line px-6 py-4">
-          <h2 className="text-[17px] font-semibold">{title}</h2>
+          {header ?? <h2 className="text-[17px] font-semibold">{title}</h2>}
           <button onClick={onClose} aria-label="Close" className="rounded-md p-1 text-ink/50 hover:bg-lilac hover:text-ink">
             <X size={20} />
           </button>

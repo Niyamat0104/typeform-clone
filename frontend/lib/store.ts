@@ -83,6 +83,7 @@ interface State {
   saveTheme: (t: Theme) => void;
   deleteTheme: (id: string) => void;
 
+  addContact: (c: { email: string; name: string; phone: string; company: string }) => Promise<void>;
   updateContact: (id: string, p: Partial<Contact>) => void;
   deleteContact: (id: string) => void;
   addAutomation: (a: Automation) => void;
@@ -427,6 +428,10 @@ export const useStore = create<State>()(
           debounced("themes", {}, () => api.put("/studio/themes", { themes: get().themes }));
         },
 
+        addContact: async (c) => {
+          const created = await api.post<Contact>("/studio/contacts", c);
+          set((s) => ({ contacts: [created, ...s.contacts] }));
+        },
         updateContact: (id, p) => {
           set((s) => ({ contacts: s.contacts.map((c) => (c.id === id ? { ...c, ...p } : c)) }));
           const { name, phone, company, tags } = p;

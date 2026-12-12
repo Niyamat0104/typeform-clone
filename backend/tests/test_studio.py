@@ -83,3 +83,16 @@ def test_workspace_delete_cascades_and_keeps_one(client):
     make_form(client, h)
     assert client.delete(f"/api/v1/studio/workspaces/{first}", headers=h).status_code == 204
     assert client.get("/api/v1/studio/bootstrap", headers=h).json()["forms"] == []
+
+
+def test_manual_contacts_are_per_user_and_deduped(client):
+    ha = signup(client)
+    r = client.post("/api/v1/studio/contacts", headers=ha, json={"email": "Zed@Example.com", "name": "Zed"})
+    assert r.status_code == 201 and r.json()["email"] == "Zed@Example.com"
+    assert client.post("/api/v1/studio/contacts", headers=ha, json={"email": "zed@example.com"}).status_code == 409
+    assert client.post("/api/v1/studio/contacts", headers=ha, json={"email": "nope"}).status_code == 422
+    hb = signup(client)
+    assert client.post("/api/v1/studio/contacts", headers=hb, json={"email": "zed@example.com"}).status_code == 201  # other user: fine
+    cid = r.json()["id"]
+    assert client.delete(f"/api/v1/studio/contacts/{cid}", headers=hb).status_code == 404       # not theirs
+    assert client.post("/api/v1/studio/contacts", json={"email": "a@b.co"}).status_code == 401   # needs login

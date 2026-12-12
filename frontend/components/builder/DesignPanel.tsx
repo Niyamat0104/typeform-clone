@@ -51,7 +51,7 @@ export function DesignPanel({ form, update, onClose }: { form: Form; update: (fn
   };
 
   return (
-    <aside className="flex w-full shrink-0 flex-col overflow-y-auto border-l border-line bg-white md:w-[340px]" aria-label="Design panel">
+    <aside className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto rounded-2xl border border-line bg-white" aria-label="Design panel">
       <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
         <h2 className="text-[15px] font-semibold">Design</h2>
         <button onClick={onClose} aria-label="Close design panel" className="rounded p-1 hover:bg-lilac"><X size={16} /></button>

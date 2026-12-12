@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { BarChart3, Copy, ExternalLink, FilePlus2, LayoutGrid, List, MoreHorizontal, Pencil, Plus, Search, Sparkles, Trash2 } from "lucide-react";
 import { useStore } from "@/lib/store";
+import { RailLayout } from "@/components/app/RailLayout";
+import { WorkspaceRail } from "@/components/app/WorkspaceRail";
 import { useLive } from "@/lib/useSession";
 import { Button, Chip, Empty, Modal, cn, copyText, inputCls } from "@/components/ui/ui";
 import { generateForm } from "@/lib/ai";
@@ -48,7 +50,7 @@ export default function FormsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <RailLayout rail={<WorkspaceRail />}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-[28px] font-bold">{ws?.name ?? "Forms"}</h1>
@@ -114,7 +116,7 @@ export default function FormsPage() {
           ))}
         </div>
       </Modal>
-    </div>
+    </RailLayout>
   );
 }
 

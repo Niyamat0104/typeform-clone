@@ -129,6 +129,21 @@ class ThemesIn(BaseModel):
 
 
 # ---- contacts / automations ----------------------------------------------------
+class ContactIn(BaseModel):
+    email: str = Field(max_length=255)
+    name: str = Field(default="", max_length=200)
+    phone: str = Field(default="", max_length=60)
+    company: str = Field(default="", max_length=200)
+
+    @field_validator("email")
+    @classmethod
+    def email_ok(cls, v: str) -> str:
+        v = v.strip()
+        if not _EMAIL.match(v):
+            raise ValueError("Enter a valid email address")
+        return v
+
+
 class ContactPatch(BaseModel):
     name: str | None = Field(default=None, max_length=200)
     phone: str | None = Field(default=None, max_length=60)

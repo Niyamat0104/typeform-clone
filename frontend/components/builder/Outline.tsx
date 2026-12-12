@@ -21,7 +21,6 @@ interface Props {
   setSel: (s: Sel) => void;
   update: (fn: (f: Form) => void) => void;
   onAdd: () => void;
-  onAddEnding: (redirect: boolean) => void;
 }
 
 function Row({ f, form, sel, setSel, update }: { f: Field; form: Form; sel: Sel; setSel: (s: Sel) => void; update: Props["update"] }) {
@@ -94,9 +93,8 @@ function Row({ f, form, sel, setSel, update }: { f: Field; form: Form; sel: Sel;
   );
 }
 
-export function Outline({ form, sel, setSel, update, onAdd, onAddEnding }: Props) {
+export function Outline({ form, sel, setSel, update, onAdd }: Props) {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
-  const [endMenu, setEndMenu] = useState(false);
   const ids = form.pages.flatMap((p) => p.fields.map((f) => f.id));
 
   const onDragEnd = ({ active, over, delta }: DragEndEvent) => {
@@ -137,7 +135,8 @@ export function Outline({ form, sel, setSel, update, onAdd, onAddEnding }: Props
   };
 
   return (
-    <aside className="flex w-full shrink-0 flex-col border-r border-line bg-white md:w-[300px]" aria-label="Form outline">
+    <section className="flex min-h-0 flex-1 flex-col rounded-2xl border border-line bg-white" aria-label="Form outline">
+      <h2 className="px-5 pb-1 pt-4 text-[15px] font-semibold">Pages</h2>
       <div className="min-h-0 flex-1 overflow-y-auto p-3">
         <button
           onClick={() => update((f) => { f.welcome.enabled = true; setSel({ kind: "welcome" }); })}
@@ -172,38 +171,7 @@ export function Outline({ form, sel, setSel, update, onAdd, onAddEnding }: Props
           <Plus size={16} /> Add content
         </button>
 
-        <div className="mt-6">
-          <div className="mb-1.5 flex items-center justify-between px-1">
-            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink/45">Endings</h3>
-            <div className="relative">
-              <button onClick={() => setEndMenu((v) => !v)} aria-label="Add ending" className="rounded p-1 text-plum-600 hover:bg-lilac"><Plus size={15} /></button>
-              {endMenu && (
-                <>
-                  <div className="fixed inset-0 z-30" onClick={() => setEndMenu(false)} />
-                  <div className="absolute right-0 z-40 w-48 overflow-hidden rounded-lg bg-white py-1 text-[13px] shadow-xl ring-1 ring-black/5" onClick={() => setEndMenu(false)}>
-                    <button onClick={() => onAddEnding(false)} className="block w-full px-3 py-2 text-left hover:bg-lilac">Add ending</button>
-                    <button onClick={() => onAddEnding(true)} className="block w-full px-3 py-2 text-left hover:bg-lilac">Redirect to URL</button>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-          {form.endings.map((e, i) => (
-            <div key={e.id} className={cn("group flex items-center gap-2 rounded-lg border px-2 py-2", sel.kind === "ending" && sel.id === e.id ? "border-plum-500 bg-lilac" : "border-transparent hover:bg-lilac/60")}>
-              <button onClick={() => setSel({ kind: "ending", id: e.id })} className="flex min-w-0 flex-1 items-center gap-2 text-left" aria-label={`Edit ending ${i + 1}`}>
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-emerald-600 text-[12px] text-white">{e.kind === "redirect" ? "↗" : "✓"}</span>
-                <span className="truncate text-[13px]">{e.kind === "redirect" ? `Redirect: ${e.redirectUrl || "set URL"}` : plain(e.title)}</span>
-              </button>
-              {form.endings.length > 1 && (
-                <button aria-label="Delete ending" className="text-ink/40 opacity-0 hover:text-red-600 group-hover:opacity-100"
-                  onClick={() => { update((f) => { f.endings = f.endings.filter((x) => x.id !== e.id); f.logic.forEach((l) => { l.rules.forEach((r) => (r.actions = r.actions.filter((a) => a.target !== e.id))); if (l.otherwise === e.id) l.otherwise = undefined; }); }); setSel({ kind: "field", id: form.pages[0].fields[0].id }); }}>
-                  <Trash2 size={13} />
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
       </div>
-    </aside>
+    </section>
   );
 }

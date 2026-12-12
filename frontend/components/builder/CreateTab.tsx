@@ -1,31 +1,37 @@
 "use client";
 
 import { useState } from "react";
-import { GitBranch, Palette, Settings, Sparkles } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useForm } from "@/lib/useForm";
-import { makeField } from "@/lib/questionTypes";
+import { makeField, mkChoice } from "@/lib/questionTypes";
 import { uid } from "@/lib/id";
 import type { FieldType } from "@/lib/types";
-import { cn } from "@/components/ui/ui";
-import { Outline, type Sel } from "./Outline";
+import type { Sel } from "./Outline";
 import { Canvas } from "./Canvas";
 import { FieldSettings } from "./FieldSettings";
 import { DesignPanel } from "./DesignPanel";
-import { AddContentModal } from "./AddContentModal";
 import { AiAssistant } from "./AiAssistant";
 import { LogicEditor } from "./LogicEditor";
 import { SettingsModal } from "./SettingsModal";
-import { WorkflowTab } from "./WorkflowTab";
+import { AddContentModal } from "./AddContentModal";
+import { BuilderToolbar, type Panel } from "./BuilderToolbar";
+import { LeftRail } from "./LeftRail";
+import { LogicCard } from "./RightRail";
+import { useAiEdit } from "./useAiEdit";
+import type { ImportedQuestion } from "./addcontent/ImportTab";
 
+/** The Content tab: toolbar + left rail (pages) + canvas + right rail (settings, logic). */
 export function CreateTab({ id }: { id: string }) {
+  const router = useRouter();
   const { form, update } = useForm(id);
-  const [sub, setSub] = useState<"content" | "workflow">("content");
   const [rawSel, setSel] = useState<Sel>({ kind: "field", id: "" });
-  const [panel, setPanel] = useState<"settings" | "design" | "ai">("settings");
+  const [panel, setPanel] = useState<Panel>("settings");
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
+  const [railOpen, setRailOpen] = useState(true);
   const [adding, setAdding] = useState<{ pageId?: string } | null>(null);
   const [logicPage, setLogicPage] = useState<string | null>(null);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settings, setSettings] = useState<null | "general" | "translations">(null);
+  const runAi = useAiEdit(form, update);
 
   if (!form) return null;
 
@@ -36,7 +42,6 @@ export function CreateTab({ id }: { id: string }) {
     form.pages.some((p) => p.fields.some((f) => f.id === rawSel.id));
   const sel: Sel = valid ? rawSel : { kind: "field", id: form.pages[0]?.fields[0]?.id ?? "" };
 
-
   const addField = (type: FieldType) => {
     const field = makeField(type);
     update((f) => {
@@ -44,46 +49,57 @@ export function CreateTab({ id }: { id: string }) {
       else f.pages.push({ id: uid("p"), fields: [field] });
     });
     setSel({ kind: "field", id: field.id });
-    setAdding(null);
   };
   const addEnding = (redirect: boolean) => {
     const e = { id: uid("e"), kind: (redirect ? "redirect" : "ending") as "redirect" | "ending", title: redirect ? "Redirecting you…" : "Thank you!", description: "", redirectUrl: "" };
     update((f) => { f.endings.push(e); });
     setSel({ kind: "ending", id: e.id });
   };
+  const addWelcome = () => { update((f) => { f.welcome.enabled = true; }); setSel({ kind: "welcome" }); };
+  const importQuestions = (qs: ImportedQuestion[]) => {
+    const fields = qs.map((q) => {
+      const f = makeField(q.choices.length ? "multiple_choice" : "short_text", q.title);
+      if (q.choices.length) f.choices = q.choices.map(mkChoice);
+      return f;
+    });
+    update((f) => { fields.forEach((fl) => f.pages.push({ id: uid("p"), fields: [fl] })); });
+    if (fields.length) setSel({ kind: "field", id: fields[fields.length - 1].id });
+  };
 
-  const subTab = (k: "content" | "workflow", label: string, Icon?: typeof GitBranch) => (
-    <button key={k} onClick={() => setSub(k)} className={cn("flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[14px]", sub === k ? "bg-lilac font-medium text-plum-600" : "text-ink/60 hover:bg-lilac/60")}>
-      {Icon && <Icon size={15} />}{label}
-    </button>
-  );
+  const syncContacts = form.settings.syncContacts !== false;
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex shrink-0 items-center justify-between border-b border-line bg-white px-3 py-2">
-        <div className="flex gap-1">{subTab("content", "Content")}{subTab("workflow", "Workflow", GitBranch)}</div>
-        <div className="flex items-center gap-1">
-          <button onClick={() => { setSub("content"); setPanel("ai"); }} className={cn("flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[14px]", panel === "ai" && sub === "content" ? "bg-lilac text-plum-600" : "text-ink/70 hover:bg-lilac")}><Sparkles size={15} /><span className="hidden md:inline">AI assistant</span></button>
-          <button onClick={() => { setSub("content"); setPanel(panel === "design" ? "settings" : "design"); }} aria-pressed={panel === "design"} className={cn("flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[14px]", panel === "design" && sub === "content" ? "bg-lilac text-plum-600" : "text-ink/70 hover:bg-lilac")}><Palette size={15} /><span className="hidden md:inline">Design</span></button>
-          <button onClick={() => setSettingsOpen(true)} aria-label="Form settings" className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[14px] text-ink/70 hover:bg-lilac"><Settings size={15} /><span className="hidden md:inline">Settings</span></button>
-        </div>
+    <div className="flex h-full flex-col bg-paper">
+      <BuilderToolbar
+        onAdd={() => setAdding({})}
+        panel={panel} setPanel={setPanel}
+        mobile={device === "mobile"} toggleMobile={() => setDevice((d) => (d === "mobile" ? "desktop" : "mobile"))}
+        previewHref={`/f/${form.share.slug}?preview=1`}
+        onTranslations={() => setSettings("translations")} onSettings={() => setSettings("general")}
+        syncContacts={syncContacts} toggleSync={() => update((f) => { f.settings.syncContacts = !syncContacts; })}
+        railOpen={railOpen} toggleRail={() => setRailOpen((v) => !v)}
+      />
+
+      <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 md:flex-row">
+        <LeftRail form={form} sel={sel} setSel={setSel} update={update} onAdd={() => setAdding({})} onAddEnding={addEnding} />
+        <Canvas form={form} sel={sel} setSel={setSel} update={update} device={device} onAddToPage={(pageId) => setAdding({ pageId })} />
+        {railOpen && (
+          <div className="flex min-h-0 w-full shrink-0 flex-col gap-3 md:w-[330px]">
+            {panel === "design" ? <DesignPanel form={form} update={update} onClose={() => setPanel("settings")} />
+              : panel === "ai" ? <AiAssistant form={form} update={update} onClose={() => setPanel("settings")} />
+              : <FieldSettings form={form} sel={sel} setSel={setSel} update={update} openLogic={setLogicPage} />}
+            <LogicCard form={form} sel={sel} openLogic={setLogicPage} />
+          </div>
+        )}
       </div>
 
-      {sub === "content" ? (
-        <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-          <Outline form={form} sel={sel} setSel={setSel} update={update} onAdd={() => setAdding({})} onAddEnding={addEnding} />
-          <Canvas form={form} sel={sel} setSel={setSel} update={update} device={device} setDevice={setDevice} onAddToPage={(pageId) => setAdding({ pageId })} />
-          {panel === "design" ? <DesignPanel form={form} update={update} onClose={() => setPanel("settings")} />
-            : panel === "ai" ? <AiAssistant form={form} update={update} onClose={() => setPanel("settings")} />
-            : <FieldSettings form={form} sel={sel} setSel={setSel} update={update} openLogic={setLogicPage} />}
-        </div>
-      ) : (
-        <div className="min-h-0 flex-1 bg-paper"><WorkflowTab form={form} update={update} openLogic={setLogicPage} /></div>
-      )}
-
-      <AddContentModal open={!!adding} onClose={() => setAdding(null)} onPick={addField} intoPage={!!adding?.pageId} />
+      <AddContentModal
+        open={!!adding} onClose={() => setAdding(null)} intoPage={!!adding?.pageId}
+        onPickField={addField} onAddWelcome={addWelcome} onAddEnding={addEnding}
+        onImport={importQuestions} onAi={runAi} onOpenApps={() => router.push(`/forms/${id}/connect`)}
+      />
       <LogicEditor form={form} pageId={logicPage} onClose={() => setLogicPage(null)} update={update} />
-      <SettingsModal form={form} update={update} open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      <SettingsModal key={settings ?? "closed"} form={form} update={update} open={!!settings} onClose={() => setSettings(null)} initialTab={settings ?? "general"} />
     </div>
   );
 }
