@@ -20,7 +20,7 @@ interface Props {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="border-b border-line px-5 py-4">
-      <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-wide text-ink/45">{title}</h3>
+      <h3 className="mb-3 text-[15px] font-medium text-ink">{title}</h3>
       <div className="space-y-3">{children}</div>
     </section>
   );
@@ -89,7 +89,7 @@ export function FieldSettings({ form, sel, setSel, update, openLogic }: Props) {
 
   return (
     <Panel title="Question settings">
-      <Section title="Type">
+      <Section title="Answer">
         <select aria-label="Question type" value={f.type} onChange={(e) => changeType(e.target.value as FieldType)} className={inputCls}>
           {[...new Set(TYPES.map((t) => t.group))].map((g) => (
             <optgroup key={g} label={g}>{TYPES.filter((t) => t.group === g).map((t) => <option key={t.type} value={t.type}>{t.label}</option>)}</optgroup>

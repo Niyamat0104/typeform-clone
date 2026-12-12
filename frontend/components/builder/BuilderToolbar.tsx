@@ -8,6 +8,8 @@ export type Panel = "settings" | "design" | "ai";
 interface Props {
   onAdd: () => void;
   panel: Panel;
+  designOpen: boolean;
+  toggleDesign: () => void;
   setPanel: (p: Panel) => void;
   mobile: boolean;
   toggleMobile: () => void;
@@ -36,7 +38,7 @@ export function BuilderToolbar(p: Props) {
       <button onClick={p.onAdd} className="mr-1 flex shrink-0 items-center gap-2 rounded-lg bg-night px-4 py-2 text-[14px] font-medium text-white hover:opacity-90">
         <Plus size={16} /> Add content
       </button>
-      <Tool label="Design" on={p.panel === "design"} onClick={() => p.setPanel(p.panel === "design" ? "settings" : "design")}><Palette size={16} /><span className="hidden lg:inline">Design</span></Tool>
+      <Tool label="Design" on={p.designOpen || p.panel === "design"} onClick={p.toggleDesign}><Palette size={16} /><span className="hidden lg:inline">Design</span></Tool>
       <span className="mx-1 h-5 w-px bg-line" />
       <Tool label="Mobile preview" on={p.mobile} onClick={p.toggleMobile}><Smartphone size={16} /></Tool>
       <a href={p.previewHref} target="_blank" rel="noreferrer" aria-label="Preview form" title="Preview form" className="flex items-center rounded-lg px-2.5 py-2 text-ink/70 hover:bg-lilac"><Play size={16} /></a>

@@ -1,11 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useStore } from "@/lib/store";
 import { useBoot } from "@/lib/useSession";
 import { AppTopBar } from "./AppTopBar";
 import { AppNav } from "./AppNav";
+import { StartHeader } from "./StartHeader";
 import { SyncToast } from "./SyncStatus";
 
 /** Signed-in frame: session guard + top bar + section tabs. Pages render their own body. */
@@ -13,6 +14,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const status = useBoot();
   const router = useRouter();
   const user = useStore((s) => s.user);
+  const path = usePathname();
 
   useEffect(() => {
     if (status === "anon") router.replace("/login");
@@ -21,11 +23,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (status !== "ready" || !user || !user.onboardingCompletedAt) return <div className="min-h-screen bg-paper" />;
 
+  if (path === "/forms/create")
+    return (
+      <div className="flex min-h-screen flex-col bg-white">
+        <StartHeader />
+        <main className="flex min-h-0 flex-1 flex-col px-4 pb-4 md:px-5">{children}</main>
+        <SyncToast />
+      </div>
+    );
+
   return (
-    <div className="flex min-h-screen flex-col bg-paper">
+    <div className="flex min-h-screen flex-col bg-white">
       <AppTopBar />
       <AppNav />
-      <main className="min-w-0 flex-1 px-4 py-4 md:px-6">{children}</main>
+      <main className="min-w-0 flex-1 px-4 pb-4 md:px-5">{children}</main>
       <SyncToast />
     </div>
   );

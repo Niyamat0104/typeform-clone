@@ -54,7 +54,7 @@ export default function OrgSettings() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-line bg-white p-6">
+      <section id="members" className="rounded-2xl border border-line bg-white p-6">
         <h2 className="mb-4 text-[17px] font-semibold">Members</h2>
         <ul className="divide-y divide-line rounded-xl border border-line">
           {org.members.map((m) => (

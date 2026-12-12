@@ -33,12 +33,12 @@ export function AppTopBar() {
   const initials = user.name.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase();
 
   return (
-    <header className="sticky top-0 z-40 flex h-14 items-center justify-between bg-night px-4 text-white md:px-6">
+    <header className="sticky top-0 z-40 flex h-16 items-center justify-between bg-white px-4 text-ink md:px-6">
       <div className="flex items-center gap-3">
-        <Link href="/forms" aria-label="Home"><Logo className="scale-90" /></Link>
+        <Link href="/forms" aria-label="Home"><Logo className="scale-90 text-night" /></Link>
         <div className="relative">
-          <button onClick={() => setOrgMenu((v) => !v)} aria-haspopup="menu" aria-expanded={orgMenu} className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-white/10">
-            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-orchid text-[13px] font-semibold text-aubergine">{org.name.charAt(0).toUpperCase()}</span>
+          <button onClick={() => setOrgMenu((v) => !v)} aria-haspopup="menu" aria-expanded={orgMenu} className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-paper">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-orchid text-[13px] font-semibold text-aubergine">{org.name.charAt(0).toUpperCase()}</span>
             <span className="hidden max-w-[180px] truncate text-[14px] md:inline">{org.name}</span>
             <ChevronDown size={16} />
           </button>
@@ -50,10 +50,9 @@ export function AppTopBar() {
       </div>
 
       <nav className="flex items-center gap-1 text-[14px]" aria-label="Shortcuts">
-        <Link href="/automations" className="hidden items-center gap-1.5 rounded-lg px-3 py-1.5 hover:bg-white/10 md:flex"><LayoutGrid size={16} /> Integrations</Link>
-        <Link href="/settings/organization#brand-kit" className="hidden items-center gap-1.5 rounded-lg px-3 py-1.5 hover:bg-white/10 md:flex"><Palette size={16} /> Brand kit</Link>
-        <Link href="/settings/organization#plans" className="mx-1 rounded-lg bg-orchid px-3.5 py-1.5 font-medium text-aubergine hover:opacity-90">View plans</Link>
-        <div className="relative">
+        <Link href="/automations" className="hidden items-center gap-1.5 rounded-lg px-3 py-1.5 hover:bg-paper md:flex"><LayoutGrid size={16} /> Integrations</Link>
+        <Link href="/settings/organization#brand-kit" className="hidden items-center gap-1.5 rounded-lg px-3 py-1.5 hover:bg-paper md:flex"><Palette size={16} /> Brand kit</Link>
+                <div className="relative">
           <button onClick={() => setUserMenu((v) => !v)} aria-label="Account menu" aria-haspopup="menu" aria-expanded={userMenu} className="flex h-8 w-8 items-center justify-center rounded-full bg-orchid text-[13px] font-semibold text-aubergine">{initials}</button>
           <Menu open={userMenu} onClose={() => setUserMenu(false)} align="right">
             <div className="border-b border-line px-4 py-3"><p className="text-[14px] font-semibold">{user.name}</p><p className="text-[12px] text-ink/55">{user.email}</p></div>

@@ -1,9 +1,9 @@
-/** Two-panel page body: a left rail (lists, actions) and the main panel. */
+/** Panel under the tab row: a left rail (lists, actions) and the main area, inside one rounded surface. */
 export function RailLayout({ rail, children }: { rail: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 md:flex-row">
-      <aside className="shrink-0 rounded-2xl border border-line bg-white p-4 md:w-72">{rail}</aside>
-      <section className="min-w-0 flex-1 rounded-2xl border border-line bg-white p-5 md:p-6">{children}</section>
+    <div className="mx-auto flex min-h-[calc(100vh-9.5rem)] w-full max-w-[1800px] flex-col rounded-b-2xl border-t border-line bg-paper md:flex-row">
+      <aside className="flex shrink-0 flex-col border-line p-4 md:w-80 md:border-r">{rail}</aside>
+      <section className="min-w-0 flex-1 p-5 md:p-7">{children}</section>
     </div>
   );
 }

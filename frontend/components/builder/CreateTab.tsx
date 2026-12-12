@@ -13,6 +13,7 @@ import { DesignPanel } from "./DesignPanel";
 import { AiAssistant } from "./AiAssistant";
 import { LogicEditor } from "./LogicEditor";
 import { SettingsModal } from "./SettingsModal";
+import { DesignPopover } from "./DesignPopover";
 import { AddContentModal } from "./AddContentModal";
 import { BuilderToolbar, type Panel } from "./BuilderToolbar";
 import { LeftRail } from "./LeftRail";
@@ -28,6 +29,7 @@ export function CreateTab({ id }: { id: string }) {
   const [panel, setPanel] = useState<Panel>("settings");
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [railOpen, setRailOpen] = useState(true);
+  const [designOpen, setDesignOpen] = useState(false);
   const [adding, setAdding] = useState<{ pageId?: string } | null>(null);
   const [logicPage, setLogicPage] = useState<string | null>(null);
   const [settings, setSettings] = useState<null | "general" | "translations">(null);
@@ -69,10 +71,11 @@ export function CreateTab({ id }: { id: string }) {
   const syncContacts = form.settings.syncContacts !== false;
 
   return (
-    <div className="flex h-full flex-col bg-paper">
+    <div className="relative flex h-full flex-col bg-white">
       <BuilderToolbar
         onAdd={() => setAdding({})}
         panel={panel} setPanel={setPanel}
+        designOpen={designOpen} toggleDesign={() => { setDesignOpen((v) => !v); if (panel === "design") setPanel("settings"); }}
         mobile={device === "mobile"} toggleMobile={() => setDevice((d) => (d === "mobile" ? "desktop" : "mobile"))}
         previewHref={`/f/${form.share.slug}?preview=1`}
         onTranslations={() => setSettings("translations")} onSettings={() => setSettings("general")}
@@ -92,6 +95,11 @@ export function CreateTab({ id }: { id: string }) {
           </div>
         )}
       </div>
+
+      {designOpen && (
+        <DesignPopover form={form} update={update} onClose={() => setDesignOpen(false)}
+          onCustomize={() => { setDesignOpen(false); setPanel("design"); setRailOpen(true); }} />
+      )}
 
       <AddContentModal
         open={!!adding} onClose={() => setAdding(null)} intoPage={!!adding?.pageId}
