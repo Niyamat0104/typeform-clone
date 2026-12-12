@@ -12,6 +12,7 @@ import { TYPE_BY_ID } from "@/lib/questionTypes";
 import { fieldNumber, plain } from "@/lib/logic";
 import { cn } from "@/components/ui/ui";
 import { uid } from "@/lib/id";
+import { getDragEntry, hasDragEntry, type DragEntry } from "@/lib/dragEntry";
 
 export type Sel = { kind: "welcome" } | { kind: "field"; id: string } | { kind: "ending"; id: string };
 
@@ -21,6 +22,8 @@ interface Props {
   setSel: (s: Sel) => void;
   update: (fn: (f: Form) => void) => void;
   onAdd: () => void;
+  /** an element from the Add content picker was dropped; `beforeFieldId` is the question it landed on (null = end) */
+  onDropEntry: (entry: DragEntry, beforeFieldId: string | null) => void;
 }
 
 function Row({ f, form, sel, setSel, update }: { f: Field; form: Form; sel: Sel; setSel: (s: Sel) => void; update: Props["update"] }) {
@@ -93,7 +96,8 @@ function Row({ f, form, sel, setSel, update }: { f: Field; form: Form; sel: Sel;
   );
 }
 
-export function Outline({ form, sel, setSel, update, onAdd }: Props) {
+export function Outline({ form, sel, setSel, update, onAdd, onDropEntry }: Props) {
+  const [dropAt, setDropAt] = useState<string | null | undefined>(undefined); // undefined = not hovering a drop
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
   const ids = form.pages.flatMap((p) => p.fields.map((f) => f.id));
 
@@ -137,7 +141,18 @@ export function Outline({ form, sel, setSel, update, onAdd }: Props) {
   return (
     <section className="flex min-h-0 flex-1 flex-col rounded-2xl border border-line bg-surface" aria-label="Form outline">
       <h2 className="px-5 pb-1 pt-4 text-[15px] font-semibold">Pages</h2>
-      <div className="min-h-0 flex-1 overflow-y-auto p-3">
+      <div
+        className="min-h-0 flex-1 overflow-y-auto p-3"
+        onDragOver={(e) => { if (hasDragEntry(e.dataTransfer)) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; } }}
+        onDrop={(e) => {
+          const entry = getDragEntry(e.dataTransfer);
+          if (!entry) return;
+          e.preventDefault();
+          onDropEntry(entry, dropAt ?? null);
+          setDropAt(undefined);
+        }}
+        onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDropAt(undefined); }}
+      >
         <button
           onClick={() => update((f) => { f.welcome.enabled = true; setSel({ kind: "welcome" }); })}
           className={cn("mb-2 flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-left text-[13px]",
@@ -157,7 +172,9 @@ export function Outline({ form, sel, setSel, update, onAdd }: Props) {
           <SortableContext items={ids} strategy={verticalListSortingStrategy}>
             <div className="space-y-1.5">
               {form.pages.map((p) => (
-                <div key={p.id} className={cn("rounded-xl", p.fields.length > 1 && "border-l-4 border-plum-400/60 bg-lilac/40 pl-1")}>
+                <div key={p.id}
+                  onDragOver={(e) => { if (hasDragEntry(e.dataTransfer)) { e.preventDefault(); setDropAt(p.fields[0].id); } }}
+                  className={cn("rounded-xl", p.fields.length > 1 && "border-l-4 border-plum-400/60 bg-lilac/40 pl-1", dropAt === p.fields[0].id && "border-t-2 border-t-plum-500 pt-1")}>
                   {p.fields.length > 1 && <p className="px-2 pt-1 text-[10px] font-semibold uppercase tracking-wide text-plum-600">Same page</p>}
                   {p.fields.map((f) => <Row key={f.id} f={f} form={form} sel={sel} setSel={setSel} update={update} />)}
                 </div>
@@ -165,8 +182,12 @@ export function Outline({ form, sel, setSel, update, onAdd }: Props) {
             </div>
           </SortableContext>
         </DndContext>
-        <p className="mt-2 px-1 text-[11px] text-ink/40">Tip: drag a question to the right onto another to put both on one page.</p>
+        <p className="mt-2 px-1 text-[11px] text-ink/40">Tip: drag questions to reorder them. Drag one to the right onto another to put both on one page. You can also drag an element from Add content straight into this list.</p>
 
+        <div onDragOver={(e) => { if (hasDragEntry(e.dataTransfer)) { e.preventDefault(); setDropAt(null); } }}
+          className={cn("mt-2 rounded-lg border-2 border-transparent text-center text-[12px] text-plum-600 transition", dropAt === null && "border-dashed border-plum-500 py-3")}>
+          {dropAt === null ? "Drop here to add at the end" : ""}
+        </div>
         <button onClick={onAdd} className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-plum-500/60 py-2.5 text-[14px] font-medium text-plum-600 hover:bg-lilac">
           <Plus size={16} /> Add content
         </button>

@@ -44,11 +44,14 @@ export function CreateTab({ id }: { id: string }) {
     form.pages.some((p) => p.fields.some((f) => f.id === rawSel.id));
   const sel: Sel = valid ? rawSel : { kind: "field", id: form.pages[0]?.fields[0]?.id ?? "" };
 
-  const addField = (type: FieldType, opts?: { checkbox?: boolean }) => {
+  /** Adds a question: into a page, before a given question's page (drag and drop), or as a new last page. */
+  const addField = (type: FieldType, opts?: { checkbox?: boolean }, beforeFieldId?: string | null) => {
     const field = makeField(type);
     if (opts?.checkbox) { field.multiple = true; field.title = "Select all that apply"; }
     update((f) => {
+      const before = beforeFieldId ? f.pages.findIndex((p) => p.fields.some((x) => x.id === beforeFieldId)) : -1;
       if (adding?.pageId) f.pages.find((p) => p.id === adding.pageId)?.fields.push(field);
+      else if (before >= 0) f.pages.splice(before, 0, { id: uid("p"), fields: [field] });
       else f.pages.push({ id: uid("p"), fields: [field] });
     });
     setSel({ kind: "field", id: field.id });
@@ -85,7 +88,8 @@ export function CreateTab({ id }: { id: string }) {
       />
 
       <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 md:flex-row">
-        <LeftRail form={form} sel={sel} setSel={setSel} update={update} onAdd={() => setAdding({})} onAddEnding={addEnding} />
+        <LeftRail form={form} sel={sel} setSel={setSel} update={update} onAdd={() => setAdding({})} onAddEnding={addEnding}
+          onDropEntry={(entry, beforeId) => { addField(entry.type, { checkbox: entry.checkbox }, beforeId); setAdding(null); }} />
         <Canvas form={form} sel={sel} setSel={setSel} update={update} device={device} onAddToPage={(pageId) => setAdding({ pageId })} />
         {railOpen && (
           <div className="flex min-h-0 w-full shrink-0 flex-col gap-3 md:w-[330px]">

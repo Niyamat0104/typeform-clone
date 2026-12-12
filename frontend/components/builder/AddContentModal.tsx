@@ -27,7 +27,8 @@ interface Props {
 /** "Add content" dialog: elements, import, or AI. Each tab lives in ./addcontent. */
 export function AddContentModal({ open, onClose, intoPage, onPickField, onAddWelcome, onAddEnding, onImport, onAi, onOpenApps }: Props) {
   const [tab, setTab] = useState<Tab>("elements");
-  const close = () => { setTab("elements"); onClose(); };
+  const [dragging, setDragging] = useState(false);
+  const close = () => { setTab("elements"); setDragging(false); onClose(); };
 
   const pick = (e: Entry) => {
     const a = e.action;
@@ -38,6 +39,7 @@ export function AddContentModal({ open, onClose, intoPage, onPickField, onAddWel
   };
 
   return (
+    <div className={dragging && open ? "pointer-events-none opacity-0" : undefined} aria-hidden={dragging && open}>
     <Modal open={open} onClose={close} width="max-w-5xl"
       header={
         <div className="flex gap-1" role="tablist">
@@ -47,9 +49,10 @@ export function AddContentModal({ open, onClose, intoPage, onPickField, onAddWel
           ))}
         </div>
       }>
-      {tab === "elements" && <ElementsTab intoPage={intoPage} onPick={pick} onOpenApps={() => { close(); onOpenApps(); }} />}
+      {tab === "elements" && <ElementsTab intoPage={intoPage} onDragState={intoPage ? undefined : setDragging} onPick={pick} onOpenApps={() => { close(); onOpenApps(); }} />}
       {tab === "import" && <ImportTab onImport={(qs) => { onImport(qs); close(); }} />}
       {tab === "ai" && <AiTab run={onAi} />}
     </Modal>
+    </div>
   );
 }

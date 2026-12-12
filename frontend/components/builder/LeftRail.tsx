@@ -2,6 +2,7 @@
 
 import { ChevronDown, LayoutList } from "lucide-react";
 import type { Form } from "@/lib/types";
+import type { DragEntry } from "@/lib/dragEntry";
 import { Outline, type Sel } from "./Outline";
 import { EndingsPanel } from "./EndingsPanel";
 import { AskAiBar } from "./AskAiBar";
@@ -12,11 +13,12 @@ interface Props {
   setSel: (s: Sel) => void;
   update: (fn: (f: Form) => void) => void;
   onAdd: () => void;
+  onDropEntry: (entry: DragEntry, beforeFieldId: string | null) => void;
   onAddEnding: (redirect: boolean) => void;
 }
 
 /** Left column: mode, pages, endings and the AI helper. */
-export function LeftRail({ form, sel, setSel, update, onAdd, onAddEnding }: Props) {
+export function LeftRail({ form, sel, setSel, update, onAdd, onDropEntry, onAddEnding }: Props) {
   return (
     <div className="flex min-h-0 w-full shrink-0 flex-col gap-3 md:w-[300px]">
       <div className="relative shrink-0">
@@ -26,7 +28,7 @@ export function LeftRail({ form, sel, setSel, update, onAdd, onAddEnding }: Prop
         </select>
         <ChevronDown size={16} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink/50" />
       </div>
-      <Outline form={form} sel={sel} setSel={setSel} update={update} onAdd={onAdd} />
+      <Outline form={form} sel={sel} setSel={setSel} update={update} onAdd={onAdd} onDropEntry={onDropEntry} />
       <EndingsPanel form={form} sel={sel} setSel={setSel} update={update} onAddEnding={onAddEnding} />
       <AskAiBar form={form} update={update} />
     </div>

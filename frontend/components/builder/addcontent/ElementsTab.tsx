@@ -11,9 +11,10 @@ interface Props {
   intoPage: boolean;
   onPick: (e: Entry) => void;
   onOpenApps: () => void;
+  onDragState?: (dragging: boolean) => void;
 }
 
-export function ElementsTab({ intoPage, onPick, onOpenApps }: Props) {
+export function ElementsTab({ intoPage, onPick, onOpenApps, onDragState }: Props) {
   const [q, setQ] = useState("");
   const needle = q.trim().toLowerCase();
 
@@ -33,7 +34,7 @@ export function ElementsTab({ intoPage, onPick, onOpenApps }: Props) {
           <>
             <div>
               <h3 className="mb-1.5 px-2 text-[13px] font-semibold">Recommended</h3>
-              {RECOMMENDED.map((e) => <EntryRow key={e.id} e={e} onPick={onPick} />)}
+              {RECOMMENDED.map((e) => <EntryRow key={e.id} e={e} onPick={onPick} onDragState={onDragState} />)}
             </div>
             <div>
               <h3 className="mb-1.5 px-2 text-[13px] font-semibold">Connect to apps</h3>
@@ -54,7 +55,7 @@ export function ElementsTab({ intoPage, onPick, onOpenApps }: Props) {
             {col.map((cat) => (
               <section key={cat.title}>
                 <h3 className="mb-1.5 px-2 text-[13px] font-semibold">{cat.title}</h3>
-                {cat.entries.map((e) => <EntryRow key={e.id} e={e} onPick={onPick} />)}
+                {cat.entries.map((e) => <EntryRow key={e.id} e={e} onPick={onPick} onDragState={onDragState} />)}
               </section>
             ))}
           </div>

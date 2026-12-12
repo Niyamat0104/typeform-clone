@@ -84,7 +84,7 @@ pytest
 
 | Brief | Where |
 | --- | --- |
-| Builder: title, ordered questions, add / edit / delete, drag-and-drop reorder | `/forms/<id>/create` (Pages list on the left, canvas in the middle, settings on the right) |
+| Builder: title, ordered questions, add / edit / delete, drag-and-drop (drag to reorder, drag right to group questions on one page, and drag an element from the Add content picker into the page list at the position you want) | `/forms/<id>/create` (Pages list on the left, canvas in the middle, settings on the right) |
 | Question types (short text, long text, multiple choice, dropdown, email, number, yes/no, rating) | All eight, plus phone, website, NPS, opinion scale, ranking, picture choice, legal, date, file upload, signature, contact info, scheduler |
 | Per-question settings: required, description | Right-hand "Question settings" panel. The Required toggle is on by default for new questions. A required question blocks Next / Enter / arrow keys until it is answered, and the server rejects a submission with a missing required answer; optional questions can be skipped |
 | Live preview | The canvas is the form as respondents see it; the play button opens the real form |
