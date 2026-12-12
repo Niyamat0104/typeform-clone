@@ -18,7 +18,7 @@ interface Props {
 
 function ThemeCard({ t, active, onPick, onDelete }: { t: Theme; active: boolean; onPick: () => void; onDelete?: () => void }) {
   return (
-    <div className={cn("group relative overflow-hidden rounded-xl border-2 bg-white", active ? "border-plum-600" : "border-line hover:border-plum-400")}>
+    <div className={cn("group relative overflow-hidden rounded-xl border-2 bg-surface", active ? "border-plum-600" : "border-line hover:border-plum-400")}>
       <button onClick={onPick} aria-pressed={active} aria-label={`Use theme ${t.name}`} className="block w-full text-left">
         <span className="block px-4 py-4" style={{ backgroundColor: t.background, fontFamily: t.font }}>
           <span className="block text-[14px]" style={{ color: t.question }}>Question</span>
@@ -43,7 +43,7 @@ export function DesignPopover({ form, update, onClose, onCustomize }: Props) {
   const known = [brand, ...PRESET_THEMES, ...themes].some((x) => x.id === t.id);
 
   return (
-    <div role="dialog" aria-label="Design themes" className="absolute left-[120px] top-[70px] z-30 w-[min(640px,calc(100vw-1.5rem))] rounded-2xl border border-line bg-white shadow-2xl">
+    <div role="dialog" aria-label="Design themes" className="absolute left-[120px] top-[70px] z-30 w-[min(640px,calc(100vw-1.5rem))] rounded-2xl border border-line bg-surface shadow-2xl">
       <div className="flex items-center justify-between px-5 py-3.5">
         <h2 className="text-[15px] font-medium">Design</h2>
         <button onClick={onClose} aria-label="Close design" className="rounded p-1 hover:bg-lilac"><X size={17} /></button>
@@ -60,13 +60,13 @@ export function DesignPopover({ form, update, onClose, onCustomize }: Props) {
           <div className="max-h-[420px] overflow-y-auto">
             <div className="flex items-center justify-between py-4">
               <h3 className="text-[15px] font-medium">Brand kit themes</h3>
-              <Link href="/settings/organization#brand-kit" className="rounded-lg border border-line bg-white px-3 py-1 text-[13px] hover:bg-lilac">Manage</Link>
+              <Link href="/settings/organization#brand-kit" className="rounded-lg border border-line bg-surface px-3 py-1 text-[13px] hover:bg-lilac">Manage</Link>
             </div>
             <div className="grid grid-cols-3 gap-3 border-b border-line pb-5"><ThemeCard t={brand} active={t.id === "brand-kit"} onPick={() => apply(brand)} /></div>
 
             <div className="flex items-center justify-between py-4">
               <h3 className="text-[15px] font-medium">My themes</h3>
-              <button onClick={() => { const nt: Theme = { ...t, id: uid("t"), name: `My theme ${themes.length + 1}` }; saveTheme(nt); apply(nt); }} aria-label="Save current look as a new theme" className="rounded-lg border border-line bg-white p-1.5 hover:bg-lilac"><Plus size={15} /></button>
+              <button onClick={() => { const nt: Theme = { ...t, id: uid("t"), name: `My theme ${themes.length + 1}` }; saveTheme(nt); apply(nt); }} aria-label="Save current look as a new theme" className="rounded-lg border border-line bg-surface p-1.5 hover:bg-lilac"><Plus size={15} /></button>
             </div>
             <div className="grid grid-cols-3 gap-3">
               {!known && <ThemeCard t={t} active onPick={() => undefined} />}

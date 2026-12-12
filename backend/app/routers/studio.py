@@ -17,6 +17,7 @@ from ..schemas.studio import (
     ThemesIn, WorkspaceIn, WorkspaceRename,
 )
 from ..services.form_content import clean_content, publish_problem
+from ..services.question_sync import sync_questions
 from ..services.serialize import (
     activity_out, automation_out, contact_out, form_out, response_out, workspace_out,
 )
@@ -191,6 +192,8 @@ def create_form(body: FormCreate, db: Session = Depends(get_db), user: User = De
     )
     db.add(form)
     try:
+        db.flush()
+        sync_questions(db, form)
         db.commit()
     except IntegrityError:
         db.rollback()
@@ -213,6 +216,8 @@ def save_form(ref: str, body: FormSave, db: Session = Depends(get_db), user: Use
         form.published_at = form.published_at or utcnow()
     form.status = body.status
     form.updated_at = utcnow()
+    db.flush()
+    sync_questions(db, form)
     db.commit()
     return {"updatedAt": int(form.updated_at.timestamp() * 1000), "slug": form.slug}
 

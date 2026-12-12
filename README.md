@@ -96,7 +96,7 @@ frontend/   Next.js app
   components/     app (dashboard shell), builder (editor panels), respond (public runner), results, ui (shared primitives)
   lib/            zustand store (cache + background sync), typed API client, form model, logic engine, stats
 backend/    FastAPI app
-  app/routers/    auth (accounts, sessions), studio (the signed-in creator's data), public (respondents), forms/questions (REST resources)
+  app/routers/    auth (accounts, sessions), studio (the signed-in creator's data), public (respondents)
   app/services/   answer validation, form-content sanitising, post-submit work (contacts, automations), serializers
   app/models/     SQLAlchemy tables
   tests/          pytest suite (auth, ownership, publishing, validation, public flow)
@@ -113,7 +113,8 @@ users 1──1 user_settings             (organization, preferences, saved theme
 users 1──* workspaces 1──* forms
 users 1──* forms
 forms 1──* responses                 (one row per respondent; answers keyed by question id)
-forms 1──* questions 1──* question_options     (normalised copy used by the REST resources)
+forms 1──* questions 1──* question_options     (rewritten from forms.content on every save)
+responses 1──* response_answers *──1 questions  (one row per answered question)
 users 1──* contacts                  (unique per user + email)
 users 1──* automations               (run history kept as JSON on the row)
 users 1──* activity_entries          (integration / automation log)
@@ -126,12 +127,15 @@ users 1──* activity_entries          (integration / automation log)
 | `workspaces` | id, user_id, name |
 | `forms` | id, user_id, workspace_id, ref (builder id), slug (public link, unique), title, status (`draft`/`published`), published_at, views, `content` (JSON: pages, fields, endings, logic, theme, settings) |
 | `responses` | id, form_id, started_at, submitted_at, completed, answers (JSON), reached (JSON), device, duration_ms, ending_id |
+| `questions` | id, form_id, field_id (stable builder id, unique per form), page_id, type, title, description, required, position |
+| `question_options` | id, question_id, key, label, position |
+| `response_answers` | id, response_id (cascade), question_id (set null if the question is removed), field_id, value (JSON); unique per response + field |
 | `contacts` | id, user_id, email / email_key (unique with user), name, tags, form_ref |
 | `automations` | id, user_id, form_ref, condition, action, enabled |
 
 Design choice: a form's page and field definitions are one JSON document on `forms.content` because pages, logic rules,
 themes and translations are always read and written together, and a respondent needs the whole form in a single request.
-Responses, contacts, accounts and workspaces are proper relational tables with foreign keys and indexes.
+`questions` and `question_options` are kept in step with that document on every save (upserts by stable field id, rows for removed fields are deleted), and every answered question is also stored as a `response_answers` row, so the data can be queried relationally (for example per-question counts in SQL). Responses, contacts, accounts and workspaces are relational tables with foreign keys and indexes. Older databases are filled in by a backfill at startup.
 
 ## API overview
 
@@ -142,7 +146,6 @@ All routes are under `/api/v1`. Interactive docs: `/docs`.
 | Auth | `POST /auth/signup`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/change-password`; `GET/PATCH /auth/me`; `POST /auth/consent`, `/auth/onboarding` |
 | Studio (needs a token) | `GET /studio/bootstrap`, `/studio/live`; `POST /studio/forms`; `PUT /studio/forms/{id}` (save, rename, publish / unpublish via `status`); `PUT /studio/forms/{id}/slug`; `DELETE /studio/forms/{id}`; response delete / bulk; workspaces, contacts, automations, settings, themes |
 | Public (no login) | `GET /public/forms/{slug}`; `POST /public/forms/{slug}/view`; `PUT /public/forms/{slug}/responses/{rid}` (partial saves, then final submit); `GET /public/report/{slug}` (only if the owner shared it) |
-| Forms / questions REST | `GET/POST /forms`, `PATCH/DELETE /forms/{id}`, `POST /forms/{id}/duplicate`, `/publish`, `/unpublish`; `POST/PATCH/DELETE /questions`, `PUT /questions/reorder` |
 
 ## Assumptions
 

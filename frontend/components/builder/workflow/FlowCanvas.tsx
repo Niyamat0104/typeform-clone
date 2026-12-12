@@ -34,13 +34,13 @@ export function FlowCanvas({ form, update, openLogic }: Props) {
 
   return (
     <div className="flex h-full min-h-0 items-center gap-8 overflow-auto px-10 py-10">
-      <section className="w-[320px] shrink-0 self-center rounded-2xl border border-dashed border-line bg-white/60 p-6" aria-label="Pull data in">
+      <section className="w-[320px] shrink-0 self-center rounded-2xl border border-dashed border-line bg-surface/60 p-6" aria-label="Pull data in">
         <Download size={22} className="text-ink/70" />
         <h2 className="mt-5 text-[19px]">Pull data in</h2>
         <p className="mt-3 text-[15px] leading-relaxed text-ink/60">Track sources, identify respondents, and personalize the form content and flow with URL parameters.</p>
         {paramsOpen
           ? <div className="mt-4"><ParamsPanel form={form} update={update} /></div>
-          : <button onClick={() => setParamsOpen(true)} aria-label="Add URL parameter" className="mt-6 flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-white hover:bg-lilac"><Plus size={18} /></button>}
+          : <button onClick={() => setParamsOpen(true)} aria-label="Add URL parameter" className="mt-6 flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface hover:bg-lilac"><Plus size={18} /></button>}
       </section>
 
       <div className="flex shrink-0 items-center gap-6">
@@ -51,7 +51,7 @@ export function FlowCanvas({ form, update, openLogic }: Props) {
           return (
             <div key={p.id} className="flex items-center gap-6">
               <button onClick={() => openLogic(p.id)} aria-label={`Edit logic for question ${i + 1}`}
-                className="w-[250px] rounded-2xl border border-line bg-white p-4 text-left transition hover:shadow-md">
+                className="w-[250px] rounded-2xl border border-line bg-surface p-4 text-left transition hover:shadow-md">
                 <span className="flex items-center gap-2">
                   <span className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-[13px] text-white" style={{ background: m.color }}><m.icon size={14} />{i + 1}</span>
                 </span>
@@ -77,7 +77,7 @@ export function FlowCanvas({ form, update, openLogic }: Props) {
 
 function Node({ label, sub, tone }: { label: string; sub: string; tone: string }) {
   return (
-    <div className="w-[250px] rounded-2xl border border-line bg-white p-4">
+    <div className="w-[250px] rounded-2xl border border-line bg-surface p-4">
       <span className={cn("inline-block rounded-lg px-2 py-1 text-[12px] text-white", tone)}>{label}</span>
       <p className="mt-3 line-clamp-2 text-[15px] leading-snug">{sub}</p>
     </div>

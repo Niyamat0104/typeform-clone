@@ -47,7 +47,7 @@ export function ConnectTab({ id }: { id: string }) {
             const cfg = form.integrations[i.id];
             const on = cfg?.enabled === "true";
             return (
-              <div key={i.id} className="flex flex-col rounded-2xl border border-line bg-white p-5">
+              <div key={i.id} className="flex flex-col rounded-2xl border border-line bg-surface p-5">
                 <div className="flex items-center gap-3">
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl text-[15px] font-bold text-white" style={{ background: i.color }}>{i.name[0]}</span>
                   <div className="min-w-0 flex-1"><h3 className="font-semibold">{i.name}</h3><p className="text-[12px] text-ink/50">{i.cat}</p></div>
@@ -65,7 +65,7 @@ export function ConnectTab({ id }: { id: string }) {
 
         <h2 className="mb-3 mt-10 flex items-center gap-2 text-[16px] font-semibold"><Plug size={16} /> Recent activity</h2>
         {mine.length === 0 ? <p className="text-[14px] text-ink/50">Nothing yet. Activity appears here when connected responses come in.</p> : (
-          <ul className="divide-y divide-line rounded-xl border border-line bg-white">
+          <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
             {mine.map((a) => <li key={a.id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-[13px]"><span><b className="capitalize">{a.integration}</b> · {a.note}</span><span className="shrink-0 text-ink/45">{new Date(a.at).toLocaleString()}</span></li>)}
           </ul>
         )}

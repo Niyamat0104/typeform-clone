@@ -18,7 +18,7 @@ const EMBEDS: { id: Form["share"]["embedType"]; label: string; hint: string }[] 
 
 function Card({ icon: Icon, title, body, children }: { icon: typeof Link2; title: string; body: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-line bg-white p-5">
+    <div className="rounded-2xl border border-line bg-surface p-5">
       <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-lilac text-plum-600"><Icon size={18} /></span>
         <div><h3 className="font-semibold">{title}</h3><p className="text-[13px] text-ink/55">{body}</p></div></div>
       <div className="mt-4">{children}</div>
@@ -79,7 +79,7 @@ export function ShareTab({ id }: { id: string }) {
             <Button size="sm" onClick={() => update((f) => { f.status = "published"; })}>Publish</Button>
           </div>
         ) : (
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-5 py-4">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-5 py-4">
             <p className="flex items-center gap-2 text-[14px] text-ink/75"><span className="h-2 w-2 rounded-full bg-emerald-500" /> This form is live. Anyone with the link can fill it in.</p>
             <Button size="sm" variant="secondary" onClick={() => update((f) => { f.status = "draft"; })}>Unpublish</Button>
           </div>
@@ -110,7 +110,7 @@ export function ShareTab({ id }: { id: string }) {
 
         {all && (
           <div className="mt-5 grid gap-6 lg:grid-cols-[1fr_320px]">
-            <div className="min-w-0 rounded-2xl border border-line bg-white">
+            <div className="min-w-0 rounded-2xl border border-line bg-surface">
               <div className="flex border-b border-line">
                 {([["link", "Link", Link2], ["email", "Email", Mail], ["website", "Website", Code2]] as const).map(([k, l, Ic]) => (
                   <button key={k} onClick={() => setMode(k)} className={cn("flex items-center gap-2 border-b-2 px-5 py-3 text-[14px]", mode === k ? "border-plum-600 font-medium text-plum-600" : "border-transparent text-ink/60")}><Ic size={15} />{l}</button>
@@ -157,8 +157,8 @@ export function ShareTab({ id }: { id: string }) {
                             : <Button onClick={() => setLaunch(true)}>{sh.buttonText}</Button>}
                           {launch && (
                             <div className={cn("absolute inset-0 z-10 flex bg-black/50", sh.embedType === "slider" || sh.embedType === "sidetab" ? "justify-end" : "items-center justify-center p-4")}>
-                              <div className={cn("relative bg-white", sh.embedType === "slider" || sh.embedType === "sidetab" ? "h-full w-2/3" : "h-full w-full overflow-hidden rounded-xl")}>
-                                <button aria-label="Close preview" onClick={() => setLaunch(false)} className="absolute right-2 top-2 z-10 h-8 w-8 rounded-full bg-white/90 text-xl shadow">×</button>
+                              <div className={cn("relative bg-surface", sh.embedType === "slider" || sh.embedType === "sidetab" ? "h-full w-2/3" : "h-full w-full overflow-hidden rounded-xl")}>
+                                <button aria-label="Close preview" onClick={() => setLaunch(false)} className="absolute right-2 top-2 z-10 h-8 w-8 rounded-full bg-surface/90 text-xl shadow">×</button>
                                 <iframe title="Popup preview" src={`/f/${sh.slug}?embed=1&preview=1`} className="h-full w-full border-0" />
                               </div>
                             </div>
@@ -171,7 +171,7 @@ export function ShareTab({ id }: { id: string }) {
               </div>
             </div>
 
-            <aside className="space-y-5 rounded-2xl border border-line bg-white p-5" aria-label="Customize">
+            <aside className="space-y-5 rounded-2xl border border-line bg-surface p-5" aria-label="Customize">
               <h3 className="font-semibold">Customize</h3>
               <div>
                 <Label>Custom link ending</Label>

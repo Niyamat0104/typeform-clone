@@ -35,7 +35,7 @@ export function MediaControl({ media, onChange }: { media?: Media; onChange: (m?
     <div className="space-y-3">
       <div className="flex rounded-lg bg-lilac p-0.5">
         {(["image", "video"] as const).map((k) => (
-          <button key={k} onClick={() => setTab(k)} className={cn("flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-[13px]", tab === k ? "bg-white font-medium shadow-sm" : "text-ink/60")}>
+          <button key={k} onClick={() => setTab(k)} className={cn("flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-[13px]", tab === k ? "bg-surface font-medium shadow-sm" : "text-ink/60")}>
             {k === "image" ? <ImageIcon size={14} /> : <Video size={14} />} {k === "image" ? "Image" : "Video"}
           </button>
         ))}

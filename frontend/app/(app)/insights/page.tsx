@@ -17,7 +17,7 @@ export default function Insights() {
   const completion = total.starts ? (total.subs / total.starts) * 100 : 0;
 
   return (
-    <div className="mx-auto max-w-[1400px] rounded-2xl border border-line bg-white p-5 md:p-6">
+    <div className="mx-auto max-w-[1400px] rounded-2xl border border-line bg-surface p-5 md:p-6">
       <h1 className="text-[26px] font-bold">Insights</h1>
       <p className="text-[14px] text-ink/55">Performance across all your forms.</p>
       {rows.length === 0 ? (

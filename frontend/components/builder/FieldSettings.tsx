@@ -197,7 +197,7 @@ export function FieldSettings({ form, sel, setSel, update, openLogic }: Props) {
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <aside className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto rounded-2xl border border-line bg-white" aria-label="Settings panel">
+    <aside className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto rounded-2xl border border-line bg-surface" aria-label="Settings panel">
       <div className="border-b border-line px-5 py-3.5"><h2 className="text-[15px] font-semibold">{title}</h2></div>
       {children}
     </aside>

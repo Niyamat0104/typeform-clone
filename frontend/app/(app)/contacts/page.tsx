@@ -58,7 +58,7 @@ export default function Contacts() {
           {filterOpen && (
             <>
               <div className="fixed inset-0 z-30" onClick={() => setFilterOpen(false)} />
-              <div className="absolute left-0 z-40 mt-2 w-72 space-y-3 rounded-xl bg-white p-4 shadow-xl ring-1 ring-black/5">
+              <div className="absolute left-0 z-40 mt-2 w-72 space-y-3 rounded-xl bg-surface p-4 shadow-xl ring-1 ring-black/5">
                 <div><Label>Source form</Label><select aria-label="Filter by form" className={inputCls} value={formFilter} onChange={(e) => setFormFilter(e.target.value)}><option value="">Any form</option>{forms.map((f) => <option key={f.id} value={f.id}>{f.title}</option>)}</select></div>
                 <div><Label>Tag</Label><select aria-label="Filter by tag" className={inputCls} value={tagFilter} onChange={(e) => setTagFilter(e.target.value)}><option value="">Any tag</option>{allTags.map((t) => <option key={t}>{t}</option>)}</select></div>
                 {filtered && <button onClick={() => { setFormFilter(""); setTagFilter(""); }} className="text-[13px] text-plum-600 underline">Clear filters</button>}
@@ -71,7 +71,7 @@ export default function Contacts() {
           {actionsOpen && (
             <>
               <div className="fixed inset-0 z-30" onClick={() => setActionsOpen(false)} />
-              <div className="absolute right-0 z-40 mt-2 w-48 overflow-hidden rounded-xl bg-white py-1 text-[14px] shadow-xl ring-1 ring-black/5" onClick={() => setActionsOpen(false)}>
+              <div className="absolute right-0 z-40 mt-2 w-48 overflow-hidden rounded-xl bg-surface py-1 text-[14px] shadow-xl ring-1 ring-black/5" onClick={() => setActionsOpen(false)}>
                 <button disabled={!list.length} onClick={exportCsv} className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-lilac disabled:opacity-40"><Download size={14} /> Export CSV</button>
               </div>
             </>

@@ -10,7 +10,7 @@ interface Props { form: Form; update: (fn: (f: Form) => void) => void }
 
 function Card({ icon: Icon, title, badge, children }: { icon: typeof Users; title: string; badge?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-line bg-white p-4">
+    <section className="rounded-2xl border border-line bg-surface p-4">
       <Icon size={22} className="text-ink/70" />
       <h3 className="mt-3 flex items-center gap-2 text-[16px]">{title}{badge}</h3>
       <div className="mt-2 text-[14px] text-ink/60">{children}</div>

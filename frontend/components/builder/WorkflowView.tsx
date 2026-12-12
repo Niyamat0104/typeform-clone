@@ -31,9 +31,9 @@ export function WorkflowView({ id }: { id: string }) {
 
   const icon = "flex h-9 w-9 items-center justify-center rounded-lg text-ink/70 hover:bg-lilac";
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3 bg-white p-3 md:flex-row">
+    <div className="flex h-full min-h-0 flex-col gap-3 bg-surface p-3 md:flex-row">
       <section className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl bg-paper">
-        <div className="flex shrink-0 items-center gap-1 border-b border-line bg-white px-4 py-2.5">
+        <div className="flex shrink-0 items-center gap-1 border-b border-line bg-surface px-4 py-2.5">
           {TABS.map((t) => (
             <button key={t.id} disabled={t.soon} onClick={() => setTab(t.id)} aria-current={tab === t.id}
               className={cn("flex items-center gap-1.5 rounded-lg px-3 py-2 text-[15px] disabled:opacity-45", tab === t.id ? "bg-paper font-medium" : "text-ink/70 hover:bg-lilac")}>
@@ -48,7 +48,7 @@ export function WorkflowView({ id }: { id: string }) {
         </div>
 
         {vars && (
-          <div className="absolute right-4 top-16 z-20 w-[340px] rounded-2xl border border-line bg-white p-4 shadow-xl" role="dialog" aria-label="Variables">
+          <div className="absolute right-4 top-16 z-20 w-[340px] rounded-2xl border border-line bg-surface p-4 shadow-xl" role="dialog" aria-label="Variables">
             <h3 className="mb-3 text-[15px] font-medium">Variables</h3>
             <VariablesPanel form={form} update={update} />
           </div>
@@ -57,11 +57,11 @@ export function WorkflowView({ id }: { id: string }) {
         <div className="min-h-0 flex-1 overflow-auto">
           {tab === "logic" && <FlowCanvas form={form} update={update} openLogic={setLogicPage} />}
           {tab === "scoring" && (
-            <div className="mx-auto max-w-xl p-8"><div className="rounded-2xl border border-line bg-white p-6"><h2 className="mb-1 text-[18px]">Scoring</h2>
+            <div className="mx-auto max-w-xl p-8"><div className="rounded-2xl border border-line bg-surface p-6"><h2 className="mb-1 text-[18px]">Scoring</h2>
               <p className="mb-4 text-[14px] text-ink/60">Give choices points and show the total.</p><ScoringPanel form={form} update={update} /></div></div>
           )}
           {tab === "tagging" && (
-            <div className="mx-auto max-w-xl p-8"><div className="rounded-2xl border border-line bg-white p-6">
+            <div className="mx-auto max-w-xl p-8"><div className="rounded-2xl border border-line bg-surface p-6">
               <h2 className="mb-1 text-[18px]">Tagging</h2>
               <p className="mb-4 text-[14px] text-ink/60">Tag contacts automatically based on how they answer. Tagging rules are set up as automations.</p>
               {tagged.length ? <ul className="mb-4 space-y-1.5">{tagged.map((a) => <li key={a.id} className="rounded-lg bg-lilac px-3 py-2 text-[14px]">{a.name}</li>)}</ul> : <p className="mb-4 text-[14px] text-ink/50">No tagging automations on this form yet.</p>}

@@ -29,7 +29,7 @@ export default function Account() {
       <div className="flex items-center justify-between"><div><h1 className="text-[28px] font-bold">Account settings</h1><p className="text-[14px] text-ink/55">Your personal login details and preferences.</p></div>
         {msg && <span className="flex items-center gap-1 text-[13px] text-emerald-600"><Check size={14} /> {msg}</span>}</div>
 
-      <section className="space-y-4 rounded-2xl border border-line bg-white p-6">
+      <section className="space-y-4 rounded-2xl border border-line bg-surface p-6">
         <h2 className="text-[17px] font-semibold">Profile</h2>
         <div><Label>Username</Label><input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} /></div>
         <div><Label>Email</Label><input type="email" className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} /></div>
@@ -47,14 +47,14 @@ export default function Account() {
         >Save changes</Button>
       </section>
 
-      <section className="space-y-4 rounded-2xl border border-line bg-white p-6">
+      <section className="space-y-4 rounded-2xl border border-line bg-surface p-6">
         <h2 className="text-[17px] font-semibold">Change password</h2>
         <div><Label>Current password</Label><input type="password" className={inputCls} value={pw.cur} onChange={(e) => setPw({ ...pw, cur: e.target.value })} autoComplete="current-password" /></div>
         <div><Label>New password</Label><input type="password" className={inputCls} value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} autoComplete="new-password" /></div>
         <Button variant="secondary" disabled={!pw.cur || pw.next.length < 8} onClick={() => run(async () => { await changePassword(pw.cur, pw.next); setPw({ cur: "", next: "" }); }, "Password updated. Other devices were signed out.")}>Update password</Button>
       </section>
 
-      <section className="space-y-4 rounded-2xl border border-line bg-white p-6">
+      <section className="space-y-4 rounded-2xl border border-line bg-surface p-6">
         <h2 className="text-[17px] font-semibold">Email marketing preferences</h2>
         <Toggle label="Product updates" hint="New features and improvements" checked={prefs.product} onChange={(v) => updateUser({ prefs: { ...prefs, product: v } })} />
         <Toggle label="Tips & tutorials" hint="How to get more from your forms" checked={prefs.tips} onChange={(v) => updateUser({ prefs: { ...prefs, tips: v } })} />

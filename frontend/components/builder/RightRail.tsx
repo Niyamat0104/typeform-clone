@@ -12,7 +12,7 @@ export function LogicCard({ form, sel, openLogic }: { form: Form; sel: Sel; open
     : undefined;
   const rules = page ? (form.logic.find((l) => l.pageId === page.id)?.rules.length ?? 0) : 0;
   return (
-    <div className="flex shrink-0 items-center justify-between rounded-2xl border border-line bg-white px-5 py-3.5">
+    <div className="flex shrink-0 items-center justify-between rounded-2xl border border-line bg-surface px-5 py-3.5">
       <div>
         <h2 className="flex items-center gap-2 text-[15px] font-semibold"><GitBranch size={15} /> Logic</h2>
         <p className="text-[12px] text-ink/50">{!page ? "Select a question" : rules ? `${rules} rule${rules === 1 ? "" : "s"} on this page` : "No rules on this page"}</p>

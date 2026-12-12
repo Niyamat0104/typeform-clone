@@ -28,7 +28,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
+    <html suppressHydrationWarning lang="en" className={`${sans.variable} ${serif.variable}`}>
+      <head>
+        {/* apply the saved colour mode before first paint so there is no flash */}
+        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('askly-color-mode')==='dark')document.documentElement.classList.add('dark')}catch(e){}" }} />
+      </head>
       <body>{children}</body>
     </html>
   );

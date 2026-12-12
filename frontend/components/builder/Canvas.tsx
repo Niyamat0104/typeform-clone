@@ -22,7 +22,7 @@ function Auto({ value, onChange, className, style, placeholder, label }: {
   }, [value]);
   return (
     <textarea ref={ref} rows={1} aria-label={label} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value.replace(/\n/g, " "))}
-      className={cn("w-full resize-none overflow-hidden bg-transparent outline-none placeholder:opacity-40 focus:bg-white/5", className)} style={style} />
+      className={cn("w-full resize-none overflow-hidden bg-transparent outline-none placeholder:opacity-40 focus:bg-surface/5", className)} style={style} />
   );
 }
 

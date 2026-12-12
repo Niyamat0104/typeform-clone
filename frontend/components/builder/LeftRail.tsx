@@ -21,7 +21,7 @@ export function LeftRail({ form, sel, setSel, update, onAdd, onAddEnding }: Prop
     <div className="flex min-h-0 w-full shrink-0 flex-col gap-3 md:w-[300px]">
       <div className="relative shrink-0">
         <LayoutList size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/60" />
-        <select aria-label="Form mode" defaultValue="universal" className="w-full appearance-none rounded-2xl border border-line bg-white py-3 pl-10 pr-9 text-[14px] font-medium outline-none focus:border-plum-500">
+        <select aria-label="Form mode" defaultValue="universal" className="w-full appearance-none rounded-2xl border border-line bg-surface py-3 pl-10 pr-9 text-[14px] font-medium outline-none focus:border-plum-500">
           <option value="universal">Universal mode</option>
         </select>
         <ChevronDown size={16} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink/50" />

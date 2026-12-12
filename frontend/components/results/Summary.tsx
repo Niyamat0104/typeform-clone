@@ -67,7 +67,7 @@ function QuestionCard({ n, f, rs }: { n: number; form: Form; f: ReturnType<typeo
     );
   }
   return (
-    <section className="rounded-2xl border border-line bg-white p-5">
+    <section className="rounded-2xl border border-line bg-surface p-5">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-white" style={{ background: meta.color }}><meta.icon size={15} /></span>

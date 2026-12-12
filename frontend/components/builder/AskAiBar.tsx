@@ -16,7 +16,7 @@ export function AskAiBar({ form, update }: { form: Form; update: (fn: (f: Form) 
     setText("");
   };
   return (
-    <div className="shrink-0 rounded-2xl border border-line bg-white p-2.5">
+    <div className="shrink-0 rounded-2xl border border-line bg-surface p-2.5">
       {reply && <p role="status" className="mb-2 rounded-lg bg-lilac px-3 py-2 text-[12px] text-ink/70">{reply}</p>}
       <div className="flex items-center gap-2 rounded-xl border border-line px-3 py-2 focus-within:border-plum-500">
         <Sparkles size={15} className="shrink-0 text-plum-600" />

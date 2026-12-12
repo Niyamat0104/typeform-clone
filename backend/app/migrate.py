@@ -11,6 +11,8 @@ _ADDED_COLUMNS: dict[str, dict[str, str]] = {
         "content": "JSON",
         "views": "INTEGER NOT NULL DEFAULT 0",
     },
+    "questions": {"field_id": "VARCHAR(40) NOT NULL DEFAULT ''", "page_id": "VARCHAR(40) NOT NULL DEFAULT ''"},
+    "question_options": {"key": "VARCHAR(40) NOT NULL DEFAULT ''"},
 }
 _INDEXES = [
     ("ix_forms_ref", "forms", "ref", True),

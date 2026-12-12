@@ -14,6 +14,7 @@ from ..models import Form, FormResponse, now_ms
 from ..ratelimit import limit
 from ..schemas.studio import ResponseIn
 from ..services.answers import validate_completion
+from ..services.question_sync import sync_answers
 from ..services.post_submit import process_completion, send_webhooks
 from ..services.serialize import form_out, public_form_out, response_out
 
@@ -82,11 +83,14 @@ def save_response(key: str, rid: str, body: ResponseIn, background: BackgroundTa
         resp.submitted_at = now_ms()
         resp.duration_ms = max(0, resp.submitted_at - resp.started_at)
         db.flush()
+        sync_answers(db, form, resp)
         jobs = process_completion(db, form, resp)
         db.commit()
         background.add_task(send_webhooks, form.user_id, form.ref or "", jobs)
     else:
         resp.answers = {k: v for k, v in body.answers.items() if k in fields}
+        db.flush()
+        sync_answers(db, form, resp)
         db.commit()
     return {"ok": True, "completed": resp.completed}
 

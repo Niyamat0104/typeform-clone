@@ -78,11 +78,11 @@ function Row({ f, form, sel, setSel, update }: { f: Field; form: Form; sel: Sel;
           )}
         </span>
       </button>
-      <button aria-label="Question menu" onClick={() => setMenu((v) => !v)} className="rounded p-1 text-ink/40 opacity-0 hover:bg-white group-hover:opacity-100 focus:opacity-100"><MoreHorizontal size={15} /></button>
+      <button aria-label="Question menu" onClick={() => setMenu((v) => !v)} className="rounded p-1 text-ink/40 opacity-0 hover:bg-surface group-hover:opacity-100 focus:opacity-100"><MoreHorizontal size={15} /></button>
       {menu && (
         <>
           <div className="fixed inset-0 z-30" onClick={() => setMenu(false)} />
-          <div className="absolute right-0 top-9 z-40 w-44 overflow-hidden rounded-lg bg-white py-1 text-[13px] shadow-xl ring-1 ring-black/5" onClick={() => setMenu(false)}>
+          <div className="absolute right-0 top-9 z-40 w-44 overflow-hidden rounded-lg bg-surface py-1 text-[13px] shadow-xl ring-1 ring-black/5" onClick={() => setMenu(false)}>
             <button onClick={duplicate} className="flex w-full items-center gap-2 px-3 py-2 hover:bg-lilac"><Copy size={13} /> Duplicate</button>
             {page.fields.length > 1 && <button onClick={split} className="flex w-full items-center gap-2 px-3 py-2 hover:bg-lilac"><SplitSquareVertical size={13} /> Move to own page</button>}
             <button onClick={remove} className="flex w-full items-center gap-2 px-3 py-2 text-red-600 hover:bg-red-50"><Trash2 size={13} /> Delete</button>
@@ -135,7 +135,7 @@ export function Outline({ form, sel, setSel, update, onAdd }: Props) {
   };
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col rounded-2xl border border-line bg-white" aria-label="Form outline">
+    <section className="flex min-h-0 flex-1 flex-col rounded-2xl border border-line bg-surface" aria-label="Form outline">
       <h2 className="px-5 pb-1 pt-4 text-[15px] font-semibold">Pages</h2>
       <div className="min-h-0 flex-1 overflow-y-auto p-3">
         <button

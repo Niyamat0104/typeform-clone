@@ -33,7 +33,7 @@ export function BuilderHeader({ id, form, update, active, copied, onCopy, onShar
   const initials = (user?.name ?? "").split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase();
 
   return (
-    <header className="relative z-40 grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b border-line bg-white px-3 md:px-4">
+    <header className="relative z-40 grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b border-line bg-surface px-3 md:px-4">
       <div className="flex min-w-0 items-center gap-1">
         <Link href="/forms" aria-label="Back to forms" className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[14px] text-ink/70 hover:bg-lilac"><FileText size={16} /><span className="hidden md:inline">Forms</span></Link>
         <ChevronRight size={14} className="shrink-0 text-ink/35" />

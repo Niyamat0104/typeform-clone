@@ -36,7 +36,7 @@ export function Insights({ form, rs }: { form: Form; rs: FormResponse[] }) {
   return (
     <div>
       <div className="mb-4 flex items-center gap-2 text-[14px] text-ink/60"><Sparkles size={16} className="text-plum-600" /> Generated locally from your responses with simple statistics, no external AI.</div>
-      <ul className="space-y-3">{out.map((t, i) => <li key={i} className="rounded-2xl border border-line bg-white px-5 py-4 text-[15px] leading-relaxed">{t}</li>)}</ul>
+      <ul className="space-y-3">{out.map((t, i) => <li key={i} className="rounded-2xl border border-line bg-surface px-5 py-4 text-[15px] leading-relaxed">{t}</li>)}</ul>
     </div>
   );
 }

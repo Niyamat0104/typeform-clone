@@ -31,5 +31,5 @@ class Form(Base):
     views: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
 
     questions: Mapped[list["Question"]] = relationship(
-        cascade="all, delete-orphan", order_by="Question.position"
+        cascade="all, delete-orphan", order_by="Question.position", passive_deletes=True
     )

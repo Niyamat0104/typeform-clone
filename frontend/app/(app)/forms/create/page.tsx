@@ -47,7 +47,7 @@ function Start() {
       <p className="text-[15px] text-ink/65">Askly AI</p>
       <h1 className="mt-3 text-center text-[30px] font-normal">What would you like to create?</h1>
 
-      <div className="mt-8 w-full max-w-[560px] rounded-2xl border-2 border-lilac bg-white p-1.5 shadow-sm focus-within:border-orchid">
+      <div className="mt-8 w-full max-w-[560px] rounded-2xl border-2 border-lilac bg-surface p-1.5 shadow-sm focus-within:border-orchid">
         <textarea value={prompt} onChange={(e) => setPrompt(e.target.value.slice(0, 2000))} rows={4} autoFocus
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }}
           placeholder="Explain the goal of your form." aria-label="Describe your form"

@@ -31,7 +31,7 @@ function Mini({ t, active, onClick, onDelete }: { t: Theme; active: boolean; onC
         <span className="h-2 w-6 rounded-sm" style={{ background: t.button }} />
       </button>
       <span className="mt-1 block truncate text-center text-[11px] text-ink/60">{t.name}</span>
-      {onDelete && <button aria-label="Delete theme" onClick={onDelete} className="absolute right-1 top-1 hidden rounded bg-white/90 p-0.5 group-hover:block"><Trash2 size={12} /></button>}
+      {onDelete && <button aria-label="Delete theme" onClick={onDelete} className="absolute right-1 top-1 hidden rounded bg-surface/90 p-0.5 group-hover:block"><Trash2 size={12} /></button>}
     </div>
   );
 }
@@ -51,7 +51,7 @@ export function DesignPanel({ form, update, onClose }: { form: Form; update: (fn
   };
 
   return (
-    <aside className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto rounded-2xl border border-line bg-white" aria-label="Design panel">
+    <aside className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto rounded-2xl border border-line bg-surface" aria-label="Design panel">
       <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
         <h2 className="text-[15px] font-semibold">Design</h2>
         <button onClick={onClose} aria-label="Close design panel" className="rounded p-1 hover:bg-lilac"><X size={16} /></button>

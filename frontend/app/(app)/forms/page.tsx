@@ -59,7 +59,7 @@ export default function FormsPage() {
           <Link href="/settings/organization#members" className="flex items-center gap-2 rounded-lg px-3 py-2 text-[15px] text-ink/70 hover:bg-line/50"><UserPlus size={17} /> Invite</Link>
         </div>
         <div className="flex items-center gap-3">
-          <label className="flex items-center gap-2 rounded-xl border border-line bg-white px-3 py-2 text-[14px] text-ink/70">
+          <label className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-[14px] text-ink/70">
             <CalendarDays size={16} />
             <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="bg-transparent pr-1 outline-none">
               <option value="created">Date created</option>
@@ -71,7 +71,7 @@ export default function FormsPage() {
           <div className="flex rounded-xl border border-line bg-paper p-0.5 text-[14px]">
             {(["list", "grid"] as const).map((v) => (
               <button key={v} aria-label={`${v} view`} aria-pressed={view === v} onClick={() => setView(v)}
-                className={cn("flex items-center gap-2 rounded-lg px-3 py-1.5 capitalize", view === v ? "bg-white text-ink shadow-sm" : "text-ink/60")}>
+                className={cn("flex items-center gap-2 rounded-lg px-3 py-1.5 capitalize", view === v ? "bg-surface text-ink shadow-sm" : "text-ink/60")}>
                 {v === "grid" ? <LayoutGrid size={16} /> : <ListIcon size={16} />} {v}
               </button>
             ))}
@@ -81,7 +81,7 @@ export default function FormsPage() {
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         {SUGGESTIONS.map((sug, i) => !dismissed.includes(i) && (
-          <div key={i} className="relative flex gap-4 rounded-xl bg-white p-4 pr-10">
+          <div key={i} className="relative flex gap-4 rounded-xl bg-surface p-4 pr-10">
             <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-lilac text-plum-600"><Sparkles size={16} /></span>
             <div>
               <p className="text-[15px] leading-snug text-ink/80">{sug.text}</p>
@@ -136,7 +136,7 @@ function FormRow({ form, st, menuOpen, setMenu, onOpen, onDelete, onDuplicate, o
   const bg = form.theme.background;
   return (
     <div className="relative">
-      <div className="grid cursor-pointer grid-cols-[1fr_auto] items-center gap-2 rounded-xl bg-white px-3 py-3 transition hover:shadow-md md:grid-cols-[1fr_90px_100px_100px_120px_110px_40px]">
+      <div className="grid cursor-pointer grid-cols-[1fr_auto] items-center gap-2 rounded-xl bg-surface px-3 py-3 transition hover:shadow-md md:grid-cols-[1fr_90px_100px_100px_120px_110px_40px]">
         <button onClick={onOpen} className="flex min-w-0 items-center gap-4 text-left">
           <span className="h-9 w-9 shrink-0 rounded-lg" style={{ backgroundColor: bg }} aria-hidden />
           <span className="min-w-0"><span className="block truncate text-[15px] font-medium">{form.title}</span>
@@ -159,7 +159,7 @@ function FormMenu({ form, setMenu, onDelete, onDuplicate, onToggle }: { form: Fo
   return (
     <>
       <div className="fixed inset-0 z-30" onClick={() => setMenu(false)} />
-      <div className="absolute right-2 top-12 z-40 w-48 overflow-hidden rounded-xl bg-white py-1 text-[14px] shadow-xl ring-1 ring-black/5" role="menu">
+      <div className="absolute right-2 top-12 z-40 w-48 overflow-hidden rounded-xl bg-surface py-1 text-[14px] shadow-xl ring-1 ring-black/5" role="menu">
         <Link href={href} className="flex items-center gap-2 px-3 py-2 hover:bg-lilac"><Pencil size={14} /> Edit</Link>
         <Link href={`/forms/${form.id}/results`} className="flex items-center gap-2 px-3 py-2 hover:bg-lilac"><BarChart3 size={14} /> Results</Link>
         <button onClick={onDuplicate} className="flex w-full items-center gap-2 px-3 py-2 hover:bg-lilac"><Copy size={14} /> Duplicate</button>
@@ -191,7 +191,7 @@ function FormCard({ form, count, view, menuOpen, setMenu, onDelete, onDuplicate,
   );
   if (view === "list")
     return (
-      <div className="relative flex items-center gap-4 rounded-xl border border-line bg-white p-3 transition hover:shadow-md">
+      <div className="relative flex items-center gap-4 rounded-xl border border-line bg-surface p-3 transition hover:shadow-md">
         <Link href={href} className="h-14 w-24 shrink-0 overflow-hidden rounded-lg">{thumb}</Link>
         <Link href={href} className="min-w-0 flex-1"><p className="truncate font-medium">{form.title}</p>
           <p className="text-[12px] text-ink/50">Updated {new Date(form.updatedAt).toLocaleDateString()}</p></Link>
@@ -202,7 +202,7 @@ function FormCard({ form, count, view, menuOpen, setMenu, onDelete, onDuplicate,
       </div>
     );
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-line bg-white transition hover:shadow-lg">
+    <div className="relative overflow-hidden rounded-2xl border border-line bg-surface transition hover:shadow-lg">
       <Link href={href} className="block h-36 overflow-hidden">{thumb}</Link>
       <div className="flex items-start justify-between gap-2 p-4">
         <Link href={href} className="min-w-0">

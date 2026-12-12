@@ -25,7 +25,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (path === "/forms/create")
     return (
-      <div className="flex min-h-screen flex-col bg-white">
+      <div className="flex min-h-screen flex-col bg-surface">
         <StartHeader />
         <main className="flex min-h-0 flex-1 flex-col px-4 pb-4 md:px-5">{children}</main>
         <SyncToast />
@@ -33,7 +33,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
 
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="flex min-h-screen flex-col bg-surface">
       <AppTopBar />
       <AppNav />
       <main className="min-w-0 flex-1 px-4 pb-4 md:px-5">{children}</main>

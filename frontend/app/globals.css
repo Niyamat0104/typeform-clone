@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @theme {
+  --color-surface: #ffffff;
   --color-paper: #faf9fb;
   --color-ink: #262627;
   --color-night: #262026;
@@ -100,3 +101,22 @@ body {
     animation: none;
   }
 }
+
+@keyframes drift { 0%,100% { transform: translate(0,0) } 50% { transform: translate(40px,-30px) } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+
+/* Dark mode: the same tokens, remapped. Toggled with the `dark` class on <html>. */
+.dark {
+  color-scheme: dark;
+  --color-surface: #1e1a21;
+  --color-paper: #141215;
+  --color-ink: #ece9ee;
+  --color-line: #38323c;
+  --color-lilac: #2b2231;
+  --color-lilac-border: #43364c;
+  --color-night: #3d3242;
+  --color-plum-600: #9a5dc0;
+  --color-plum-500: #ad72d1;
+}
+.dark body { background: var(--color-paper); color: var(--color-ink); }
+.dark input, .dark select, .dark textarea { color-scheme: dark; }

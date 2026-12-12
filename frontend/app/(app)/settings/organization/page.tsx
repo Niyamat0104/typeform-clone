@@ -28,13 +28,13 @@ export default function OrgSettings() {
     <div className="mx-auto max-w-4xl space-y-8">
       <div><h1 className="text-[28px] font-bold">Organization settings</h1><p className="text-[14px] text-ink/55">Billing, members and your brand kit.</p></div>
 
-      <section className="rounded-2xl border border-line bg-white p-6">
+      <section className="rounded-2xl border border-line bg-surface p-6">
         <h2 className="mb-4 text-[17px] font-semibold">General</h2>
         <Label>Organization name</Label>
         <input className={cn(inputCls, "max-w-md")} value={org.name} onChange={(e) => updateOrg({ name: e.target.value })} />
       </section>
 
-      <section id="plans" className="rounded-2xl border border-line bg-white p-6">
+      <section id="plans" className="rounded-2xl border border-line bg-surface p-6">
         <h2 className="mb-1 text-[17px] font-semibold">Subscription</h2>
         <p className="mb-4 text-[14px] text-ink/55">Demo billing: choosing a plan unlocks its features instantly, and no card is charged.</p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -54,7 +54,7 @@ export default function OrgSettings() {
         </div>
       </section>
 
-      <section id="members" className="rounded-2xl border border-line bg-white p-6">
+      <section id="members" className="rounded-2xl border border-line bg-surface p-6">
         <h2 className="mb-4 text-[17px] font-semibold">Members</h2>
         <ul className="divide-y divide-line rounded-xl border border-line">
           {org.members.map((m) => (
@@ -73,7 +73,7 @@ export default function OrgSettings() {
         <p className="mt-2 text-[12px] text-ink/45">No invitation email is sent in this demo.</p>
       </section>
 
-      <section id="brand-kit" className="rounded-2xl border border-line bg-white p-6">
+      <section id="brand-kit" className="rounded-2xl border border-line bg-surface p-6">
         <div className="mb-4 flex items-center justify-between"><h2 className="text-[17px] font-semibold">Brand kit</h2>{saved && <span className="flex items-center gap-1 text-[13px] text-emerald-600"><Check size={14} /> Saved</span>}</div>
         <p className="mb-4 text-[14px] text-ink/55">Your team&apos;s colors, font and logo. It shows up as the first theme in every form&apos;s Design panel.</p>
         <div className="grid gap-4 md:grid-cols-2">

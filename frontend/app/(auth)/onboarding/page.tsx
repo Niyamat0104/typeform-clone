@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Briefcase, GraduationCap, User as UserIcon } from "lucide-react";
-import { AuthShell } from "../AuthShell";
+import { OnboardingShell as AuthShell } from "../OnboardingShell";
 import { Button, Toggle, cn } from "@/components/ui/ui";
 import { useStore } from "@/lib/store";
 import { useBoot } from "@/lib/useSession";

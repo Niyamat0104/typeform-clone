@@ -71,7 +71,7 @@ export function CreateTab({ id }: { id: string }) {
   const syncContacts = form.settings.syncContacts !== false;
 
   return (
-    <div className="relative flex h-full flex-col bg-white">
+    <div className="relative flex h-full flex-col bg-surface">
       <BuilderToolbar
         onAdd={() => setAdding({})}
         panel={panel} setPanel={setPanel}

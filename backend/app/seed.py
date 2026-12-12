@@ -17,6 +17,7 @@ from .database import Base, SessionLocal, engine
 from . import migrate, models  # noqa: F401
 from .models import Contact, Form, FormResponse, User, Workspace, utcnow
 from .security import hash_password
+from .services.question_sync import sync_answers, sync_questions
 
 DEMO_EMAIL = "demo@askly.dev"
 DEMO_PASSWORD = "DemoPass123"
@@ -127,19 +128,23 @@ def run() -> None:
                         views=int(count * 1.6), published_at=utcnow() if status == "published" else None)
             db.add(form)
             db.flush()
+            sync_questions(db, form)
             for i in range(count):
                 name, partial = NAMES[i % len(NAMES)], i % 7 == 6
                 email = f"{name.split()[0].lower()}{i}@example.com"
                 started = now - rng.randint(1, 13) * 86_400_000 - rng.randint(0, 80_000_000)
                 duration = rng.randint(25_000, 140_000)
-                db.add(FormResponse(
+                resp = FormResponse(
                     id=secrets.token_hex(10), form_id=form.id, started_at=started,
                     submitted_at=None if partial else started + duration, completed=not partial,
                     answers=make(rng, name, email, partial),
                     reached=[p["id"] for p in content["pages"]][: 4 if partial else None],
                     ending_id=None if partial else "e1", duration_ms=None if partial else duration,
                     device=rng.choice(["desktop", "desktop", "mobile"]),
-                ))
+                )
+                db.add(resp)
+                db.flush()
+                sync_answers(db, form, resp)
                 if not partial and email not in seen:
                     seen.add(email)
                     db.add(Contact(id="ct" + secrets.token_hex(8), user_id=user.id, email=email, email_key=email.lower(),

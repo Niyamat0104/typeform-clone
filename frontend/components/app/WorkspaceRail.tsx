@@ -28,14 +28,14 @@ export function WorkspaceRail({ q, setQ }: { q: string; setQ: (v: string) => voi
     <div className="flex flex-1 flex-col">
       <Link href="/forms/create" className="flex items-center justify-center gap-2 rounded-xl bg-night px-4 py-3 text-[15px] font-medium text-white hover:opacity-90"><Plus size={17} /> Create form</Link>
 
-      <label className="mt-4 flex items-center gap-3 rounded-xl px-3 py-2.5 text-ink/60 focus-within:bg-white">
+      <label className="mt-4 flex items-center gap-3 rounded-xl px-3 py-2.5 text-ink/60 focus-within:bg-surface">
         <Search size={17} />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" aria-label="Search forms" className="w-full bg-transparent text-[15px] text-ink outline-none placeholder:text-ink/60" />
       </label>
 
       <div className="mt-4 flex items-center justify-between px-3 text-[15px]">
         <span className="flex items-center gap-3 text-ink/70"><Folder size={17} /> Workspaces</span>
-        <button onClick={() => setModal({ name: "" })} aria-label="New workspace" className="rounded-lg border border-line bg-white p-1.5 hover:bg-lilac"><Plus size={15} /></button>
+        <button onClick={() => setModal({ name: "" })} aria-label="New workspace" className="rounded-lg border border-line bg-surface p-1.5 hover:bg-lilac"><Plus size={15} /></button>
       </div>
 
       <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="mt-3 flex items-center justify-between px-3 py-1 text-[14px] text-ink/70">
@@ -61,7 +61,7 @@ export function WorkspaceRail({ q, setQ }: { q: string; setQ: (v: string) => voi
           <p className="text-[15px]">Responses collected</p>
           <p className="mt-2 text-[13px] text-ink/60"><span className="text-[15px] font-medium text-ink">{collected}</span> · no limit</p>
         </div>
-        <form onSubmit={(e) => { e.preventDefault(); go(); }} className="mt-3 flex items-center gap-2 rounded-2xl border border-line bg-white px-3 py-2.5 shadow-sm">
+        <form onSubmit={(e) => { e.preventDefault(); go(); }} className="mt-3 flex items-center gap-2 rounded-2xl border border-line bg-surface px-3 py-2.5 shadow-sm">
           <Sparkles size={16} className="shrink-0 text-plum-600" />
           <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Ask Askly AI" aria-label="Ask Askly AI to create a form" className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-ink/50" />
           <button aria-label="Create with AI" className={cn("rounded-lg p-1.5", ask.trim() ? "bg-plum-600 text-white" : "bg-lilac text-plum-600")}><ArrowUp size={15} /></button>

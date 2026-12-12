@@ -1,39 +1,17 @@
+import Link from "next/link";
 import { Logo } from "./Logo";
-
-const cols = [
-  { h: "Product", l: ["Form builder", "Templates", "Results", "Integrations"] },
-  { h: "Company", l: ["About", "Careers", "Contact"] },
-  { h: "Resources", l: ["Help center", "Blog", "API docs"] },
-];
 
 export function Footer() {
   return (
-    <footer className="border-t border-line bg-white px-6 py-16 md:px-12">
-      <div className="mx-auto grid max-w-[1280px] gap-12 md:grid-cols-[1.4fr_repeat(3,1fr)]">
-        <div>
-          <Logo />
-          <p className="mt-4 max-w-xs text-ink/60">
-            Conversational forms for people who care about their data.
-          </p>
-        </div>
-        {cols.map((c) => (
-          <div key={c.h}>
-            <h4 className="mb-4 font-semibold">{c.h}</h4>
-            <ul className="space-y-2.5 text-ink/65">
-              {c.l.map((x) => (
-                <li key={x}>
-                  <a href="#" className="hover:text-ink">
-                    {x}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+    <footer className="bg-paper px-6 pb-10 pt-4 md:px-12">
+      <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-6 text-[16px]">
+        <nav className="flex flex-wrap gap-x-7 gap-y-2 underline underline-offset-4" aria-label="Legal">
+          <Link href="/signup">Cookie settings</Link>
+          <Link href="/signup">Check our cookies policy to delete cookies</Link>
+          <Link href="/signup">Report abuse</Link>
+        </nav>
+        <p className="flex items-center gap-3 text-ink/70">© Askly <Logo className="scale-75 text-night" /></p>
       </div>
-      <p className="mx-auto mt-14 max-w-[1280px] text-sm text-ink/45">
-        © 2026 Askly. Built as a portfolio project.
-      </p>
     </footer>
   );
 }

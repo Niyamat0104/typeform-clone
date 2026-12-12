@@ -6,14 +6,17 @@ from fastapi.responses import JSONResponse
 
 from . import migrate, models  # noqa: F401  (registers tables on Base)
 from .config import settings
-from .database import Base, engine
-from .routers import auth, forms, public, questions, studio
+from .database import Base, SessionLocal, engine
+from .routers import auth, public, studio
+from .services.question_sync import backfill
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     Base.metadata.create_all(bind=engine)
     migrate.run(engine)  # adds new columns to tables created by older versions
+    with SessionLocal() as db:
+        backfill(db)  # fills questions / answers for forms saved before those tables existed
     yield
 
 
@@ -42,7 +45,7 @@ async def harden(request: Request, call_next):
     return response
 
 
-for r in (auth.router, forms.router, questions.router, studio.router, public.router):
+for r in (auth.router, studio.router, public.router):
     app.include_router(r, prefix="/api/v1")
 
 

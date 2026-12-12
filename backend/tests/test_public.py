@@ -136,3 +136,41 @@ def test_seed_creates_usable_demo_data(client):
     with SessionLocal() as db:
         assert db.scalar(select(func.count()).select_from(Form).where(Form.slug.like("demo-%"))) == 3
         assert db.scalar(select(func.count()).select_from(FormResponse)) >= 40
+
+
+def test_questions_options_and_answers_are_stored_relationally(client):
+    from sqlalchemy import select
+
+    from app.database import SessionLocal
+    from app.models import Form, Question, QuestionOption, ResponseAnswer
+
+    h = signup(client, "rel@example.com")
+
+    def mutate(c):
+        c["pages"][1]["fields"].append({"id": "f4", "type": "multiple_choice", "title": "Pick", "required": False,
+                                        "choices": [{"id": "a", "label": "Apple"}, {"id": "b", "label": "Banana"}]})
+
+    f = _published(client, h, mutate=mutate)
+    with SessionLocal() as db:
+        form = db.scalar(select(Form).where(Form.ref == f["id"]))
+        qs = db.scalars(select(Question).where(Question.form_id == form.id).order_by(Question.position)).all()
+        assert [q.field_id for q in qs] == ["f1", "f2", "f3", "f4"] and qs[0].required
+        opts = db.scalars(select(QuestionOption).where(QuestionOption.question_id == qs[3].id)).all()
+        assert sorted(o.label for o in opts) == ["Apple", "Banana"]
+        ids = [q.id for q in qs]
+    # saving again keeps the same rows (ids are stable) and drops deleted questions
+    c = sample_content()
+    c["pages"][1]["fields"] = []
+    client.put(f"/api/v1/studio/forms/{f['id']}", headers=h, json={"title": "T", "status": "published", "content": c})
+    with SessionLocal() as db:
+        form = db.scalar(select(Form).where(Form.ref == f["id"]))
+        qs = db.scalars(select(Question).where(Question.form_id == form.id).order_by(Question.position)).all()
+        assert [q.field_id for q in qs] == ["f1", "f2"] and [q.id for q in qs] == ids[:2]
+
+    slug = f["share"]["slug"]
+    r = client.put(f"/api/v1/public/forms/{slug}/responses/{'z' * 20}", json={"reached": ["p1"], "completed": True, "answers": _answers()})
+    assert r.status_code == 200
+    with SessionLocal() as db:
+        rows = db.scalars(select(ResponseAnswer).where(ResponseAnswer.response_id == "z" * 20)).all()
+        assert {a.field_id: a.value for a in rows} == {"f1": "Ava Patel", "f2": "ava@example.com"}
+        assert all(a.question_id is not None for a in rows)
