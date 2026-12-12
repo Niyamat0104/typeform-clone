@@ -1,25 +1,26 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useHydrated } from "@/lib/store";
 
 const KEY = "askly-cookie-consent";
 
 export function CookieBanner() {
-  const [show, setShow] = useState(false);
-
-  useEffect(() => {
+  const hydrated = useHydrated();
+  const [dismissed, setDismissed] = useState(false);
+  let seen = false;
+  if (hydrated) {
     try {
-      if (!localStorage.getItem(KEY)) setShow(true);
-    } catch {
-      setShow(true);
-    }
-  }, []);
+      seen = !!localStorage.getItem(KEY);
+    } catch {}
+  }
+  const show = hydrated && !seen && !dismissed;
 
   const accept = () => {
     try {
       localStorage.setItem(KEY, "1");
     } catch {}
-    setShow(false);
+    setDismissed(true);
   };
 
   if (!show) return null;
@@ -36,7 +37,7 @@ export function CookieBanner() {
         </div>
         <div className="flex items-center gap-5">
           <button
-            onClick={() => setShow(false)}
+            onClick={() => setDismissed(true)}
             className="underline underline-offset-4"
           >
             Cookie settings

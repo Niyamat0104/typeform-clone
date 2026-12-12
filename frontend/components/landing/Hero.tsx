@@ -197,7 +197,7 @@ export function Hero() {
           className="mt-9 flex flex-wrap items-center justify-center gap-3"
         >
           <Link
-            href="/forms"
+            href="/signup"
             className="rounded-xl bg-ink px-7 py-3.5 text-[17px] font-medium text-white transition hover:bg-black"
           >
             Get started, it&apos;s free

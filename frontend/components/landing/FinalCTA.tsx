@@ -8,7 +8,7 @@ export function FinalCTA() {
           Start asking better questions today
         </h2>
         <Link
-          href="/forms"
+          href="/signup"
           className="mt-10 inline-block rounded-xl bg-white px-8 py-4 text-lg font-medium text-ink transition hover:bg-white/90"
         >
           Create your first form

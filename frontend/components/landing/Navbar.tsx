@@ -32,13 +32,13 @@ export function Navbar() {
 
         <div className="hidden items-center gap-2 md:flex">
           <Link
-            href="/forms"
+            href="/login"
             className="px-4 py-2 text-[15px] text-white/80 transition-colors hover:text-white"
           >
             Log in
           </Link>
           <Link
-            href="/forms"
+            href="/signup"
             className="rounded-lg bg-white px-5 py-2.5 text-[15px] font-medium text-ink transition hover:bg-white/90"
           >
             Sign up
@@ -65,13 +65,13 @@ export function Navbar() {
           </nav>
           <div className="mt-4 flex gap-3">
             <Link
-              href="/forms"
+              href="/login"
               className="flex-1 rounded-lg border border-white/25 py-3 text-center"
             >
               Log in
             </Link>
             <Link
-              href="/forms"
+              href="/signup"
               className="flex-1 rounded-lg bg-white py-3 text-center font-medium text-ink"
             >
               Sign up
