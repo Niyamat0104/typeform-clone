@@ -76,7 +76,7 @@ export default function Onboarding() {
 
   return (
     <AuthShell
-      title={step === "consent" ? `Welcome, ${user.name.split(" ")[0]}` : step === "purpose" ? "What will you use Askly for?" : "What do you want to do first?"}
+      title={step === "consent" ? `Welcome, ${user.name.split(" ")[0]}` : step === "purpose" ? "What will you use Formora for?" : "What do you want to do first?"}
       sub={step === "consent" ? "A quick check on terms and privacy before we begin." : "This helps us set up your workspace."}
       footer={<span>Step {step === "consent" ? 1 : step === "purpose" ? 2 : 3} of 3</span>}
     >

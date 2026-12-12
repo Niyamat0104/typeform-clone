@@ -20,7 +20,7 @@ export function AskAiBar({ form, update }: { form: Form; update: (fn: (f: Form) 
       {reply && <p role="status" className="mb-2 rounded-lg bg-lilac px-3 py-2 text-[12px] text-ink/70">{reply}</p>}
       <div className="flex items-center gap-2 rounded-xl border border-line px-3 py-2 focus-within:border-plum-500">
         <Sparkles size={15} className="shrink-0 text-plum-600" />
-        <input aria-label="Ask AI" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send()} placeholder="Ask Askly AI" className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-ink/40" />
+        <input aria-label="Ask AI" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send()} placeholder="Ask Formora AI" className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-ink/40" />
         <button onClick={send} disabled={!text.trim()} aria-label="Send to AI" className="rounded-lg bg-plum-600 p-1.5 text-white disabled:opacity-40"><ArrowUp size={14} /></button>
       </div>
     </div>

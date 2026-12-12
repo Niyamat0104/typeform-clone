@@ -1,4 +1,4 @@
-# Askly frontend
+# Formora frontend
 
 Next.js 16 (App Router, TypeScript) app. See the [root README](../README.md) for setup, architecture and the API overview.
 

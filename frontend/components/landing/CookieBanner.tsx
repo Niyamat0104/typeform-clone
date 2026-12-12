@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useHydrated } from "@/lib/store";
 
-const KEY = "askly-cookie-consent";
+const KEY = "formora-cookie-consent";
 
 export function CookieBanner() {
   const hydrated = useHydrated();

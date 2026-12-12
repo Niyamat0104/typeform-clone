@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 
 const STATS = [
-  { label: "Workflow", value: 6, suffix: "M+", sub: "automations powered by Askly" },
-  { label: "Payments", value: 5, suffix: "M+", sub: "collected with Askly" },
-  { label: "Responses", value: 48, suffix: "M+", sub: "collected monthly with Askly" },
+  { label: "Workflow", value: 6, suffix: "M+", sub: "automations powered by Formora" },
+  { label: "Payments", value: 5, suffix: "M+", sub: "collected with Formora" },
+  { label: "Responses", value: 48, suffix: "M+", sub: "collected monthly with Formora" },
 ];
 
 function Count({ to, suffix }: { to: number; suffix: string }) {

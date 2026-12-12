@@ -44,7 +44,7 @@ function Start() {
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center rounded-2xl bg-paper px-4 py-16">
-      <p className="text-[15px] text-ink/65">Askly AI</p>
+      <p className="text-[15px] text-ink/65">Formora AI</p>
       <h1 className="mt-3 text-center text-[30px] font-normal">What would you like to create?</h1>
 
       <div className="mt-8 w-full max-w-[560px] rounded-2xl border-2 border-lilac bg-surface p-1.5 shadow-sm focus-within:border-orchid">

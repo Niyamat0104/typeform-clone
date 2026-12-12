@@ -5,7 +5,7 @@ import type { Field, FieldType, Form } from "@/lib/types";
 import { CHOICE_TYPES, TYPES, TYPE_BY_ID, mkChoice } from "@/lib/questionTypes";
 import { allFields } from "@/lib/logic";
 import { uid } from "@/lib/id";
-import { Label, Toggle, cn, inputCls } from "@/components/ui/ui";
+import { Label, Toggle as BaseToggle, cn, inputCls } from "@/components/ui/ui";
 import { MediaControl } from "./MediaControl";
 import type { Sel } from "./Outline";
 
@@ -17,11 +17,13 @@ interface Props {
   openLogic: (pageId: string) => void;
 }
 
+const Toggle = (p: React.ComponentProps<typeof BaseToggle>) => <BaseToggle neutral {...p} />;
+
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="border-b border-line px-5 py-4">
-      <h3 className="mb-3 text-[15px] font-medium text-ink">{title}</h3>
-      <div className="space-y-3">{children}</div>
+    <section className="mx-5 border-b border-line py-5 last:border-b-0">
+      <h3 className="mb-4 text-[16px] font-semibold text-ink">{title}</h3>
+      <div className="space-y-4">{children}</div>
     </section>
   );
 }
@@ -89,11 +91,14 @@ export function FieldSettings({ form, sel, setSel, update, openLogic }: Props) {
   return (
     <Panel title="Question settings">
       <Section title="Answer">
-        <select aria-label="Question type" value={f.type} onChange={(e) => changeType(e.target.value as FieldType)} className={inputCls}>
+        <div className="relative">
+          <span className="pointer-events-none absolute left-2.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg bg-lilac-border/70"><meta.icon size={17} style={{ color: meta.color }} /></span>
+          <select aria-label="Question type" value={f.type} onChange={(e) => changeType(e.target.value as FieldType)} className={cn(inputCls, "h-12 rounded-xl pl-14 text-[16px] text-ink/70 shadow-sm")}>
           {[...new Set(TYPES.map((t) => t.group))].map((g) => (
             <optgroup key={g} label={g}>{TYPES.filter((t) => t.group === g).map((t) => <option key={t.type} value={t.type}>{t.label}</option>)}</optgroup>
           ))}
         </select>
+        </div>
         <p className="text-[12px] text-ink/50">{meta.blurb}</p>
       </Section>
 
@@ -205,8 +210,7 @@ export function FieldSettings({ form, sel, setSel, update, openLogic }: Props) {
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <aside className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto rounded-2xl border border-line bg-surface" aria-label="Settings panel">
-      <div className="border-b border-line px-5 py-3.5"><h2 className="text-[15px] font-semibold">{title}</h2></div>
+    <aside className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto rounded-2xl bg-ink/[0.035] pb-2" aria-label={title}>
       {children}
     </aside>
   );

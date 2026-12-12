@@ -40,12 +40,15 @@ export function Toggle({
   label,
   hint,
   disabled,
+  neutral,
 }: {
   checked: boolean;
   onChange: (v: boolean) => void;
   label?: ReactNode;
   hint?: ReactNode;
   disabled?: boolean;
+  /** Grey/ink switch instead of the brand purple (used in the builder side panel). */
+  neutral?: boolean;
 }) {
   return (
     <label className={cn("flex items-start justify-between gap-3", disabled ? "opacity-50" : "cursor-pointer")}>
@@ -62,13 +65,13 @@ export function Toggle({
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={cn(
-          "relative mt-0.5 h-5 w-9 shrink-0 rounded-full transition",
-          checked ? "bg-plum-600" : "bg-ink/20",
+          "relative mt-0.5 h-5 w-[38px] shrink-0 rounded-full transition",
+          checked ? (neutral ? "bg-ink/70" : "bg-plum-600") : neutral ? "bg-ink/[0.08]" : "bg-ink/20",
         )}
       >
         <span
           className={cn(
-            "absolute top-0.5 h-4 w-4 rounded-full bg-surface shadow transition-all",
+            "absolute top-0.5 h-4 w-4 rounded-full shadow transition-all", neutral && !checked ? "bg-ink/60" : "bg-surface",
             checked ? "left-[18px]" : "left-0.5",
           )}
         />

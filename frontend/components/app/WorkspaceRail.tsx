@@ -62,9 +62,9 @@ export function WorkspaceRail({ q, setQ }: { q: string; setQ: (v: string) => voi
           <p className="mt-2 text-[13px] text-ink/60"><span className="text-[15px] font-medium text-ink">{collected}</span> / no limit</p>
           <Link href="/settings/organization#plans" className="mt-3 inline-block rounded-lg border border-line bg-surface px-3 py-1.5 text-[13px] hover:bg-lilac">Compare plans</Link>
         </div>
-        <button onClick={showSoon} aria-label="Ask Askly AI (coming soon)" className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-line bg-surface px-3 py-3 text-left shadow-sm hover:bg-lilac/40">
+        <button onClick={showSoon} aria-label="Ask Formora AI (coming soon)" className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-line bg-surface px-3 py-3 text-left shadow-sm hover:bg-lilac/40">
           <Mic size={17} className="shrink-0 text-ink/50" />
-          <span className="flex-1 text-[14px] text-ink/50">Ask Askly AI</span>
+          <span className="flex-1 text-[14px] text-ink/50">Ask Formora AI</span>
           <span className="rounded-lg bg-lilac p-1.5 text-plum-600"><ArrowUp size={15} /></span>
         </button>
         <p role="status" aria-live="polite" className={cn("mt-2 px-1 text-[13px] text-plum-600 transition-opacity", soon ? "opacity-100" : "opacity-0")}>Feature coming soon</p>

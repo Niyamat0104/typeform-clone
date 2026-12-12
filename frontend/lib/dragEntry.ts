@@ -3,7 +3,7 @@ import type { FieldType } from "./types";
 /** Payload dragged from the Add content picker onto the page list. */
 export interface DragEntry { type: FieldType; checkbox?: boolean }
 
-const MIME = "application/x-askly-entry";
+const MIME = "application/x-formora-entry";
 
 export const setDragEntry = (dt: DataTransfer, e: DragEntry) => {
   dt.setData(MIME, JSON.stringify(e));

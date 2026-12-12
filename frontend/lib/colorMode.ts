@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 
 export type ColorModeSetting = "light" | "dark" | "system";
 
-const KEY = "askly-color-mode";
+const KEY = "formora-color-mode";
 const listeners = new Set<() => void>();
 const media = () => (typeof window !== "undefined" ? window.matchMedia("(prefers-color-scheme: dark)") : null);
 

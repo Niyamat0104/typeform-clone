@@ -6,7 +6,7 @@ Creates (or refreshes) one demo creator with three forms (two published, one dra
 question types, plus a believable set of responses and contacts. Safe to run repeatedly: the demo
 account's forms are rebuilt each time, nobody else's data is touched.
 
-Login: demo@askly.dev / DemoPass123
+Login: demo@formora.dev / DemoPass123
 """
 import random
 import secrets
@@ -19,7 +19,7 @@ from .models import Contact, Form, FormResponse, User, Workspace, utcnow
 from .security import hash_password
 from .services.question_sync import sync_answers, sync_questions
 
-DEMO_EMAIL = "demo@askly.dev"
+DEMO_EMAIL = "demo@formora.dev"
 DEMO_PASSWORD = "DemoPass123"
 WS_ID = "wsdemo000000001"
 

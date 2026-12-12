@@ -17,7 +17,7 @@ import { DesignPopover } from "./DesignPopover";
 import { AddContentModal } from "./AddContentModal";
 import { BuilderToolbar, type Panel } from "./BuilderToolbar";
 import { LeftRail } from "./LeftRail";
-import { LogicCard } from "./RightRail";
+import { LogicCard, CommentsCard } from "./RightRail";
 import { useAiEdit } from "./useAiEdit";
 import type { ImportedQuestion } from "./addcontent/ImportTab";
 
@@ -97,6 +97,7 @@ export function CreateTab({ id }: { id: string }) {
               : panel === "ai" ? <AiAssistant form={form} update={update} onClose={() => setPanel("settings")} />
               : <FieldSettings form={form} sel={sel} setSel={setSel} update={update} openLogic={setLogicPage} />}
             <LogicCard form={form} sel={sel} openLogic={setLogicPage} />
+            <CommentsCard />
           </div>
         )}
       </div>

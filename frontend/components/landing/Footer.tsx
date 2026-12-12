@@ -10,7 +10,7 @@ export function Footer() {
           <Link href="/signup">Check our cookies policy to delete cookies</Link>
           <Link href="/signup">Report abuse</Link>
         </nav>
-        <p className="flex items-center gap-3 text-ink/70">© Askly <Logo className="scale-75 text-night" /></p>
+        <p className="flex items-center gap-3 text-ink/70">© Formora <Logo className="scale-75 text-night" /></p>
       </div>
     </footer>
   );

@@ -15,7 +15,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 bg-night text-white">
       <div className="mx-auto flex h-[84px] max-w-[1280px] items-center justify-between px-6 md:px-12">
-        <Link href="/" aria-label="Askly home"><Logo /></Link>
+        <Link href="/" aria-label="Formora home"><Logo /></Link>
         <div className="flex min-w-[160px] items-center justify-end gap-2">
           <ColorModeToggle className="text-white/85 hover:bg-white/10" />
           {signedIn && user ? (

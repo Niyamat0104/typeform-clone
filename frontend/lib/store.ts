@@ -469,7 +469,7 @@ export const useStore = create<State>()(
       };
     },
     {
-      name: "askly-ui-v2",
+      name: "formora-ui-v2",
       // only harmless UI preferences are kept in the browser; account data lives on the server
       partialize: (s) => ({ activeWorkspaceId: s.activeWorkspaceId, cookieAccepted: s.cookieAccepted }),
     },

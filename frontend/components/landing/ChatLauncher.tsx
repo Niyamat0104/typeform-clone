@@ -15,7 +15,7 @@ export function ChatLauncher() {
         {open && (
           <motion.div initial={{ opacity: 0, y: 14, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10 }} className="relative w-[290px] rounded-2xl bg-surface p-5 pr-8 text-[16px] leading-snug text-ink shadow-xl ring-1 ring-black/5">
             <button onClick={() => setOpen(false)} aria-label="Close message" className="absolute right-2.5 top-2.5 rounded p-1 text-ink/50 hover:bg-lilac"><X size={14} /></button>
-            Hi there! I&apos;m Aly from Askly. Are you exploring how Askly can help you collect and act on customer data?
+            Hi there! I&apos;m Aly from Formora. Are you exploring how Formora can help you collect and act on customer data?
             <Link href="/signup" className="mt-3 block font-medium text-plum-600 underline">Start building for free</Link>
           </motion.div>
         )}

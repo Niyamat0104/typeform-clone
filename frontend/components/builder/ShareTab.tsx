@@ -60,9 +60,9 @@ export function ShareTab({ id }: { id: string }) {
       case "fullpage":
         return `<iframe src="${url}${q}" title="${form.title}" style="position:fixed;inset:0;width:100vw;height:100vh;border:0"></iframe>`;
       case "sidetab":
-        return `<script src="${origin}/embed.js" data-askly-form="${url}" data-askly-type="sidetab" data-askly-label="${sh.buttonText}"></script>`;
+        return `<script src="${origin}/embed.js" data-formora-form="${url}" data-formora-type="sidetab" data-formora-label="${sh.buttonText}"></script>`;
       default:
-        return `<button data-askly-form="${url}" data-askly-type="${sh.embedType}">${sh.buttonText}</button>\n<script src="${origin}/embed.js"></script>`;
+        return `<button data-formora-form="${url}" data-formora-type="${sh.embedType}">${sh.buttonText}</button>\n<script src="${origin}/embed.js"></script>`;
     }
   })();
   const emailHtml = `<a href="${url}" style="display:inline-block;background:${form.theme.button};color:${form.theme.buttonText};padding:12px 22px;border-radius:8px;font-family:Helvetica,Arial,sans-serif;font-size:16px;text-decoration:none">${sh.buttonText || "Start the form"}</a>`;
@@ -129,7 +129,7 @@ export function ShareTab({ id }: { id: string }) {
                 <span className="flex h-[76px] w-[120px] shrink-0 items-center justify-center rounded-lg bg-paper"><Logo className="scale-75 text-ink" /></span>
                 <div className="min-w-0">
                   <p className="truncate text-[15px] font-semibold">{form.title}</p>
-                  <p className="truncate text-[14px] text-ink/65">Turn data collection into an experience. Create beautiful forms with Askly.</p>
+                  <p className="truncate text-[14px] text-ink/65">Turn data collection into an experience. Create beautiful forms with Formora.</p>
                   <p className="truncate text-[13px] text-ink/50">{origin.replace(/^https?:\/\//, "")}</p>
                 </div>
               </div>

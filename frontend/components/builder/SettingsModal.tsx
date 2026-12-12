@@ -48,8 +48,8 @@ export function SettingsModal({ form, update, open, onClose, initialTab = "gener
 
       {tab === "general" ? (
         <div className="space-y-5">
-          <Toggle label={"Remove Askly branding"}
-            hint="Hide the “Powered by Askly” badge on your live form."
+          <Toggle label={"Remove Formora branding"}
+            hint="Hide the “Powered by Formora” badge on your live form."
             checked={s.removeBranding} onChange={(v) => update((f) => { f.settings.removeBranding = v; })} />
           <Toggle label="Show progress bar" checked={s.showProgress} onChange={(v) => update((f) => { f.settings.showProgress = v; })} />
           <Toggle label="Show question numbers" checked={s.showNumbers} onChange={(v) => update((f) => { f.settings.showNumbers = v; })} />

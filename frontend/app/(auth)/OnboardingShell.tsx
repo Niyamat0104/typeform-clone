@@ -7,7 +7,7 @@ export function OnboardingShell({ title, sub, children, footer }: { title: strin
   return (
     <div className="grid min-h-screen bg-paper md:grid-cols-2">
       <div className="flex flex-col px-6 py-5 md:px-8">
-        <Link href="/" aria-label="Askly home" className="text-night"><Logo /></Link>
+        <Link href="/" aria-label="Formora home" className="text-night"><Logo /></Link>
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
           <h1 className="text-[32px] font-normal leading-tight">{title}</h1>
           <p className="mt-2 text-ink/60">{sub}</p>

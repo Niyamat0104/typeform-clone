@@ -419,7 +419,7 @@ export function FormRunner({ form, mode, compact, hidden: hiddenProp }: RunnerPr
             </div>
           )}
           {brand && (
-            <span className="rounded-md bg-white px-2 py-1 text-[12px] font-medium text-ink shadow-sm">Powered by <b>Askly</b></span>
+            <span className="rounded-md bg-white px-2 py-1 text-[12px] font-medium text-ink shadow-sm">Powered by <b>Formora</b></span>
           )}
         </div>
       </div>

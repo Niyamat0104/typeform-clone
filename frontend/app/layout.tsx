@@ -17,7 +17,7 @@ const serif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "Askly: Forms people enjoy filling out",
+  title: "Formora: Forms people enjoy filling out",
   description:
     "Build beautiful, conversational forms, share them with a link, and collect better data.",
 };
@@ -31,7 +31,7 @@ export default function RootLayout({
     <html suppressHydrationWarning lang="en" className={`${sans.variable} ${serif.variable}`}>
       <head>
         {/* apply the saved colour mode before first paint so there is no flash */}
-        <script dangerouslySetInnerHTML={{ __html: "try{var m=localStorage.getItem('askly-color-mode');if(m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}" }} />
+        <script dangerouslySetInnerHTML={{ __html: "try{var m=localStorage.getItem('formora-color-mode');if(m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}" }} />
       </head>
       <body>{children}</body>
     </html>

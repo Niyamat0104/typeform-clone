@@ -21,10 +21,10 @@ export function AuthShell({ mode, children }: { mode: "login" | "signup"; childr
   const form = (
     <div className="flex min-h-screen flex-col px-6 py-5 md:px-8">
       <div className="flex items-center justify-between">
-        {login ? <Link href="/" aria-label="Askly home" className="text-ink"><Logo /></Link> : <span />}
+        {login ? <Link href="/" aria-label="Formora home" className="text-ink"><Logo /></Link> : <span />}
         <div className="flex items-center gap-2">
           {login
-            ? <p className="hidden text-[14px] text-ink/60 sm:block">New to Askly? <Link href="/signup" className="font-medium text-ink underline">Sign up</Link></p>
+            ? <p className="hidden text-[14px] text-ink/60 sm:block">New to Formora? <Link href="/signup" className="font-medium text-ink underline">Sign up</Link></p>
             : <p className="flex items-center gap-3 text-[14px] text-ink/65">Already have an account? <Link href="/login" className="rounded-lg border border-line px-3.5 py-1.5 text-ink hover:bg-lilac">Log in</Link></p>}
           <ColorModeToggle />
         </div>

@@ -1,4 +1,4 @@
-# Askly — Typeform-style form builder (full stack)
+# Formora — Typeform-style form builder (full stack)
 
 A Typeform clone: a drag-and-drop form builder with live preview, one-question-at-a-time respondent experience,
 a results area, and a real FastAPI + SQLite backend.
@@ -41,7 +41,7 @@ API docs: http://127.0.0.1:8000/docs
 python -m app.seed
 ```
 
-This creates a demo creator (`demo@askly.dev` / `DemoPass123`) with two published forms that mix question types
+This creates a demo creator (`demo@formora.dev` / `DemoPass123`) with two published forms that mix question types
 (a customer survey with 28 responses and a workshop registration with 14), a draft form, and the matching contacts.
 It can be re-run at any time; only the demo account is rebuilt. For a hosted demo set `SEED_DEMO=true` on the backend: an empty database is filled with the same sample data on startup. You can also just sign up for a fresh account.
 
@@ -99,7 +99,7 @@ pytest
 | Video and Audio element | Respondents record up to 30 s (configurable, max 60 s) of video or audio in the browser (MediaRecorder). The recording is stored as a small data URL on the response (server-checked: type and size), and plays back in the single-response view |
 | Address, Checkbox elements | Address (street, line 2, city, state, postcode, country; validated) and Checkbox (multi-select choices) in the Add content picker |
 | Dark mode | Settings > Account > Appearance: Light, Dark or System (also a toggle on the landing page and the login/signup pages). Public forms keep the creator's own theme; everything around them follows the mode |
-| Askly AI prompt | The prompt box at the bottom of the dashboard sidebar is a placeholder and answers "Feature coming soon". The AI starter on the create screen and the builder's assistant are rule-based, not an LLM |
+| Formora AI prompt | The prompt box at the bottom of the dashboard sidebar is a placeholder and answers "Feature coming soon". The AI starter on the create screen and the builder's assistant are rule-based, not an LLM |
 | Placeholders ("Coming soon") | Pages, Research Flow, Outcome quiz, Completion reminder, Payment, Matrix, Question Group, Partial Submit and the AI elements are marked "Soon" |
 | Bonus: logic jumps, custom themes, CSV export, partial-response tracking, file upload | Logic editor, Design panel and theme gallery, CSV button, "Starts vs Completed" funnel, file-upload question |
 

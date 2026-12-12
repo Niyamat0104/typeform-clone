@@ -9,7 +9,7 @@ import { uid } from "@/lib/id";
 import type { Plan } from "@/lib/types";
 
 const PLANS: { id: Plan; name: string; price: string; perks: string[] }[] = [
-  { id: "free", name: "Free", price: "$0", perks: ["10 responses / month", "Askly branding"] },
+  { id: "free", name: "Free", price: "$0", perks: ["10 responses / month", "Formora branding"] },
   { id: "basic", name: "Basic", price: "$29", perks: ["100 responses / month", "Remove branding"] },
   { id: "plus", name: "Plus", price: "$59", perks: ["1,000 responses / month", "Smart Insights", "Brand kit"] },
   { id: "business", name: "Business", price: "$99", perks: ["10,000 responses / month", "Priority support"] },
