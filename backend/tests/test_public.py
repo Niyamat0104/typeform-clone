@@ -118,3 +118,21 @@ def test_sync_to_contacts_can_be_switched_off(client):
     slug = _published(client, h, mutate=lambda c: c["settings"].update(syncContacts=False))["share"]["slug"]
     client.put(f"/api/v1/public/forms/{slug}/responses/{'k' * 20}", json={"reached": ["p1"], "completed": True, "answers": _answers()})
     assert client.get("/api/v1/studio/live", headers=h).json()["contacts"] == []
+
+
+def test_seed_creates_usable_demo_data(client):
+    from sqlalchemy import func, select
+
+    from app import seed
+    from app.database import SessionLocal
+    from app.models import Form, FormResponse
+
+    seed.run()
+    seed.run()  # idempotent
+    r = client.post("/api/v1/auth/login", json={"email": seed.DEMO_EMAIL, "password": seed.DEMO_PASSWORD})
+    assert r.status_code == 200
+    assert client.get("/api/v1/public/forms/demo-survey").status_code == 200
+    assert client.get("/api/v1/public/forms/demo-job").status_code == 404  # draft stays private
+    with SessionLocal() as db:
+        assert db.scalar(select(func.count()).select_from(Form).where(Form.slug.like("demo-%"))) == 3
+        assert db.scalar(select(func.count()).select_from(FormResponse)) >= 40

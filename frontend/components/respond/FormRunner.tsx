@@ -187,8 +187,16 @@ export function FormRunner({ form, mode, compact, hidden: hiddenProp, embed }: R
   // Enter to continue
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
-      if (e.key !== "Enter" || e.metaKey) return;
       const t = e.target as HTMLElement;
+      // ↑ / ↓ move between questions, unless the key belongs to the field (multi-line text, select, number or range stepper)
+      const ownsArrows = t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable ||
+        (t.tagName === "INPUT" && ["number", "range", "date", "radio"].includes((t as HTMLInputElement).type));
+      if ((e.key === "ArrowDown" || e.key === "ArrowUp") && stage.kind === "page" && !ownsArrows) {
+        e.preventDefault();
+        if (e.key === "ArrowDown") void submitPage(); else goBack();
+        return;
+      }
+      if (e.key !== "Enter" || e.metaKey) return;
       if (t.tagName === "TEXTAREA" && e.shiftKey) return;
       if (t.tagName === "BUTTON" && !t.dataset.ok) return;
       if (stage.kind === "welcome") { e.preventDefault(); startFromWelcome(); }

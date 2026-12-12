@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { BarChart3, CalendarDays, Copy, ExternalLink, FilePlus2, LayoutGrid, List as ListIcon, MoreHorizontal, Pencil, Plus, Sparkles, Trash2, UserPlus, X } from "lucide-react";
+import { BarChart3, CalendarDays, Copy, EyeOff, ExternalLink, FilePlus2, Globe, LayoutGrid, List as ListIcon, MoreHorizontal, Pencil, Plus, Sparkles, Trash2, UserPlus, X } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { RailLayout } from "@/components/app/RailLayout";
 import { WorkspaceRail } from "@/components/app/WorkspaceRail";
@@ -20,7 +20,7 @@ const SUGGESTIONS = [
 
 export default function FormsPage() {
   const router = useRouter();
-  const { forms, responses, contacts, activeWorkspaceId, workspaces, deleteForm, duplicateForm, addForm, automations } = useStore();
+  const { forms, responses, contacts, activeWorkspaceId, workspaces, deleteForm, duplicateForm, addForm, automations, updateForm } = useStore();
   useLive();
   const ws = workspaces.find((w) => w.id === activeWorkspaceId);
   const [q, setQ] = useState("");
@@ -107,7 +107,8 @@ export default function FormsPage() {
               {list.map((f) => (
                 <FormRow key={f.id} form={f} st={stats[f.id]} menuOpen={menu === f.id} setMenu={(o) => setMenu(o ? f.id : null)} onOpen={() => open(f.id)}
                   onDelete={() => { if (confirm(`Delete “${f.title}” and its responses?`)) deleteForm(f.id); }}
-                  onDuplicate={() => { const id = duplicateForm(f.id); if (id) router.push(`/forms/${id}/create`); }} />
+                  onDuplicate={() => { const id = duplicateForm(f.id); if (id) router.push(`/forms/${id}/create`); }}
+                  onToggle={() => updateForm(f.id, (x) => { x.status = x.status === "published" ? "draft" : "published"; })} />
               ))}
             </div>
           </>
@@ -117,7 +118,8 @@ export default function FormsPage() {
               <FormCard key={f.id} form={f} count={done(f.id)} view="grid" menuOpen={menu === f.id}
                 setMenu={(o) => setMenu(o ? f.id : null)}
                 onDelete={() => { if (confirm(`Delete “${f.title}” and its responses?`)) deleteForm(f.id); }}
-                onDuplicate={() => { const id = duplicateForm(f.id); if (id) router.push(`/forms/${id}/create`); }} />
+                onDuplicate={() => { const id = duplicateForm(f.id); if (id) router.push(`/forms/${id}/create`); }}
+                  onToggle={() => updateForm(f.id, (x) => { x.status = x.status === "published" ? "draft" : "published"; })} />
             ))}
           </div>
         )}
@@ -126,8 +128,8 @@ export default function FormsPage() {
   );
 }
 
-function FormRow({ form, st, menuOpen, setMenu, onOpen, onDelete, onDuplicate }: {
-  form: Form; st?: { done: number; starts: number; contacts: number; hooks: number }; menuOpen: boolean; setMenu: (o: boolean) => void; onOpen: () => void; onDelete: () => void; onDuplicate: () => void;
+function FormRow({ form, st, menuOpen, setMenu, onOpen, onDelete, onDuplicate, onToggle }: {
+  form: Form; st?: { done: number; starts: number; contacts: number; hooks: number }; menuOpen: boolean; setMenu: (o: boolean) => void; onOpen: () => void; onDelete: () => void; onDuplicate: () => void; onToggle: () => void;
 }) {
   const s = st ?? { done: 0, starts: 0, contacts: 0, hooks: 0 };
   const rate = s.starts ? `${Math.round((s.done / s.starts) * 100)}%` : "–";
@@ -147,12 +149,12 @@ function FormRow({ form, st, menuOpen, setMenu, onOpen, onDelete, onDuplicate }:
         <span className="hidden justify-center md:flex"><Link href={`/forms/${form.id}/connect`} aria-label="Integrations" className="rounded-lg p-1.5 text-ink/60 hover:bg-lilac"><LayoutGrid size={17} />{s.hooks > 0 && <span className="sr-only">{s.hooks} active</span>}</Link></span>
         <button aria-label="Form menu" onClick={() => setMenu(!menuOpen)} className="rounded-md p-1.5 hover:bg-lilac"><MoreHorizontal size={18} /></button>
       </div>
-      {menuOpen && <FormMenu form={form} setMenu={setMenu} onDelete={onDelete} onDuplicate={onDuplicate} />}
+      {menuOpen && <FormMenu form={form} setMenu={setMenu} onDelete={onDelete} onDuplicate={onDuplicate} onToggle={onToggle} />}
     </div>
   );
 }
 
-function FormMenu({ form, setMenu, onDelete, onDuplicate }: { form: Form; setMenu: (o: boolean) => void; onDelete: () => void; onDuplicate: () => void }) {
+function FormMenu({ form, setMenu, onDelete, onDuplicate, onToggle }: { form: Form; setMenu: (o: boolean) => void; onDelete: () => void; onDuplicate: () => void; onToggle: () => void }) {
   const href = `/forms/${form.id}/create`;
   return (
     <>
@@ -167,18 +169,19 @@ function FormMenu({ form, setMenu, onDelete, onDuplicate }: { form: Form; setMen
             <a href={`/f/${form.share.slug}`} target="_blank" className="flex items-center gap-2 px-3 py-2 hover:bg-lilac"><ExternalLink size={14} /> Open live form</a>
           </>
         )}
+        <button onClick={() => { onToggle(); setMenu(false); }} className="flex w-full items-center gap-2 px-3 py-2 hover:bg-lilac">{form.status === "published" ? <><EyeOff size={14} /> Unpublish</> : <><Globe size={14} /> Publish</>}</button>
         <button onClick={onDelete} className="flex w-full items-center gap-2 px-3 py-2 text-red-600 hover:bg-red-50"><Trash2 size={14} /> Delete</button>
       </div>
     </>
   );
 }
 
-function FormCard({ form, count, view, menuOpen, setMenu, onDelete, onDuplicate }: {
-  form: Form; count: number; view: "grid" | "list"; menuOpen: boolean; setMenu: (o: boolean) => void; onDelete: () => void; onDuplicate: () => void;
+function FormCard({ form, count, view, menuOpen, setMenu, onDelete, onDuplicate, onToggle }: {
+  form: Form; count: number; view: "grid" | "list"; menuOpen: boolean; setMenu: (o: boolean) => void; onDelete: () => void; onDuplicate: () => void; onToggle: () => void;
 }) {
   const t = form.theme;
   const href = `/forms/${form.id}/create`;
-  const menu = menuOpen && <FormMenu form={form} setMenu={setMenu} onDelete={onDelete} onDuplicate={onDuplicate} />;
+  const menu = menuOpen && <FormMenu form={form} setMenu={setMenu} onDelete={onDelete} onDuplicate={onDuplicate} onToggle={onToggle} />;
   const thumb = (
     <div className="flex h-full w-full flex-col justify-center gap-1.5 px-5" style={{ background: t.background, fontFamily: t.font }}>
       <span className="text-[11px]" style={{ color: t.answer }}>1 →</span>

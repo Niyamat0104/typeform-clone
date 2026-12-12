@@ -1,5 +1,8 @@
 # Askly — Typeform-style form builder (full stack)
 
+A Typeform clone: a drag-and-drop form builder with live preview, one-question-at-a-time respondent experience,
+a results area, and a real FastAPI + SQLite backend.
+
 - **frontend/** — Next.js 16 app: landing page, form builder, respondent view, results, contacts, automations
 - **backend/** — FastAPI + SQLAlchemy (SQLite by default): authentication, forms, responses, contacts, automations
 
@@ -32,6 +35,16 @@ uvicorn app.main:app --reload --port 8000
 Tables are created on startup. An existing `typeform.db` is upgraded in place (new columns are added, nothing is dropped).
 API docs: http://127.0.0.1:8000/docs
 
+**Sample data (recommended).** In a second terminal, with the virtual environment active:
+
+```powershell
+python -m app.seed
+```
+
+This creates a demo creator (`demo@askly.dev` / `DemoPass123`) with two published forms that mix question types
+(a customer survey with 28 responses and a workshop registration with 14), a draft form, and the matching contacts.
+It can be re-run at any time; only the demo account is rebuilt. You can also just sign up for a fresh account.
+
 ### 2. Frontend (terminal 2)
 
 ```powershell
@@ -49,6 +62,95 @@ Open http://localhost:3000. The browser only talks to the Next.js origin; Next f
 cd backend
 pytest
 ```
+
+## Tech stack
+
+| Layer | Choice |
+| --- | --- |
+| Frontend | Next.js 16 (App Router, TypeScript), React 19, Tailwind CSS 4, zustand, dnd-kit (drag and drop), framer-motion (transitions) |
+| Backend | Python, FastAPI, SQLAlchemy 2, Pydantic 2, Argon2id, PyJWT |
+| Database | SQLite (a single file; `DATABASE_URL` can point at another SQL database) |
+
+## Features against the brief
+
+| Brief | Where |
+| --- | --- |
+| Builder: title, ordered questions, add / edit / delete, drag-and-drop reorder | `/forms/<id>/create` (Pages list on the left, canvas in the middle, settings on the right) |
+| Question types (short text, long text, multiple choice, dropdown, email, number, yes/no, rating) | All eight, plus phone, website, NPS, opinion scale, ranking, picture choice, legal, date, file upload, signature, contact info, scheduler |
+| Per-question settings: required, description | Right-hand "Question settings" panel |
+| Live preview | The canvas is the form as respondents see it; the play button opens the real form |
+| Form list with status and response count; create, rename, duplicate, delete | `/forms` |
+| Publish / unpublish with a shareable link | Share tab (and the form menu on `/forms`); the public link is `/f/<link-ending>` |
+| Respondent flow: one question at a time, full screen, transitions, Enter / arrow keys, progress bar | `/f/<link-ending>`, no login needed |
+| Client **and** server validation, thank-you screen | Browser checks plus `backend/app/services/answers.py` re-check every answer on submit |
+| Results: list of submissions, single response in full, per-question summary, CSV export, completion rate | Results tab |
+| Persistence | Everything is stored in SQL; the browser keeps no account data |
+| Placeholders ("Coming soon") | Pages, Research Flow, Outcome quiz, Completion reminder and a few element types are marked "Soon" |
+| Bonus: logic jumps, custom themes, CSV export, partial-response tracking, file upload | Logic editor, Design panel and theme gallery, CSV button, "Starts vs Completed" funnel, file-upload question |
+
+## Architecture
+
+```
+frontend/   Next.js app
+  app/            routes: (auth) login/signup/onboarding, (app) dashboard pages, (builder) form editor, f/[id] public form
+  components/     app (dashboard shell), builder (editor panels), respond (public runner), results, ui (shared primitives)
+  lib/            zustand store (cache + background sync), typed API client, form model, logic engine, stats
+backend/    FastAPI app
+  app/routers/    auth (accounts, sessions), studio (the signed-in creator's data), public (respondents), forms/questions (REST resources)
+  app/services/   answer validation, form-content sanitising, post-submit work (contacts, automations), serializers
+  app/models/     SQLAlchemy tables
+  tests/          pytest suite (auth, ownership, publishing, validation, public flow)
+```
+
+Request path: the browser calls `/api/v1/...` on the Next origin; Next rewrites it to FastAPI. The client store updates the
+screen immediately and saves in the background (debounced), so editing feels instant while the database stays the source of truth.
+
+## Database schema
+
+```
+users 1──* refresh_tokens            (hashed, rotating; reuse is detected)
+users 1──1 user_settings             (organization, preferences, saved themes)
+users 1──* workspaces 1──* forms
+users 1──* forms
+forms 1──* responses                 (one row per respondent; answers keyed by question id)
+forms 1──* questions 1──* question_options     (normalised copy used by the REST resources)
+users 1──* contacts                  (unique per user + email)
+users 1──* automations               (run history kept as JSON on the row)
+users 1──* activity_entries          (integration / automation log)
+```
+
+| Table | Key columns |
+| --- | --- |
+| `users` | id, email (unique), name, password_hash, lockout counters, consent / onboarding fields |
+| `refresh_tokens` | id, user_id, token_hash, family_id, expires_at, revoked_at |
+| `workspaces` | id, user_id, name |
+| `forms` | id, user_id, workspace_id, ref (builder id), slug (public link, unique), title, status (`draft`/`published`), published_at, views, `content` (JSON: pages, fields, endings, logic, theme, settings) |
+| `responses` | id, form_id, started_at, submitted_at, completed, answers (JSON), reached (JSON), device, duration_ms, ending_id |
+| `contacts` | id, user_id, email / email_key (unique with user), name, tags, form_ref |
+| `automations` | id, user_id, form_ref, condition, action, enabled |
+
+Design choice: a form's page and field definitions are one JSON document on `forms.content` because pages, logic rules,
+themes and translations are always read and written together, and a respondent needs the whole form in a single request.
+Responses, contacts, accounts and workspaces are proper relational tables with foreign keys and indexes.
+
+## API overview
+
+All routes are under `/api/v1`. Interactive docs: `/docs`.
+
+| Area | Endpoints |
+| --- | --- |
+| Auth | `POST /auth/signup`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/change-password`; `GET/PATCH /auth/me`; `POST /auth/consent`, `/auth/onboarding` |
+| Studio (needs a token) | `GET /studio/bootstrap`, `/studio/live`; `POST /studio/forms`; `PUT /studio/forms/{id}` (save, rename, publish / unpublish via `status`); `PUT /studio/forms/{id}/slug`; `DELETE /studio/forms/{id}`; response delete / bulk; workspaces, contacts, automations, settings, themes |
+| Public (no login) | `GET /public/forms/{slug}`; `POST /public/forms/{slug}/view`; `PUT /public/forms/{slug}/responses/{rid}` (partial saves, then final submit); `GET /public/report/{slug}` (only if the owner shared it) |
+| Forms / questions REST | `GET/POST /forms`, `PATCH/DELETE /forms/{id}`, `POST /forms/{id}/duplicate`, `/publish`, `/unpublish`; `POST/PATCH/DELETE /questions`, `PUT /questions/reorder` |
+
+## Assumptions
+
+- A creator signs up with email and password (the brief allows a simplified default creator; real auth is included anyway).
+- Respondents never log in. A response id generated in their browser acts as the key for updating that one response until it is submitted.
+- A form can only be published when it has at least one valid question. Drafts are never served to the public.
+- Integrations, email, Slack and billing are simulated (logged, no external calls); webhooks are real and SSRF-protected.
+- "Create with AI" and the Ask AI bar use a built-in rule-based generator, not an external language model.
 
 ## How the pieces fit
 

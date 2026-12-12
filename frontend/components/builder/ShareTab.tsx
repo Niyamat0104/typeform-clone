@@ -73,10 +73,15 @@ export function ShareTab({ id }: { id: string }) {
   return (
     <div className="h-full overflow-y-auto bg-paper px-4 py-8">
       <div className="mx-auto max-w-5xl">
-        {form.status !== "published" && (
+        {form.status !== "published" ? (
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-lilac px-5 py-4">
             <p className="text-[14px] text-ink/75">This form is a draft, so the link below won&apos;t open for respondents until you publish it.</p>
             <Button size="sm" onClick={() => update((f) => { f.status = "published"; })}>Publish</Button>
+          </div>
+        ) : (
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-5 py-4">
+            <p className="flex items-center gap-2 text-[14px] text-ink/75"><span className="h-2 w-2 rounded-full bg-emerald-500" /> This form is live. Anyone with the link can fill it in.</p>
+            <Button size="sm" variant="secondary" onClick={() => update((f) => { f.status = "draft"; })}>Unpublish</Button>
           </div>
         )}
         <h1 className="text-[26px] font-bold">Your form is live 🎉</h1>
