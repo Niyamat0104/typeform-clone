@@ -11,7 +11,10 @@ from ..config import settings
 from ..database import get_db
 from ..deps import get_current_user
 from ..models import RefreshToken, User, utcnow
-from ..schemas.auth import AuthOut, ConsentIn, LoginIn, SignupIn, UserOut,OnboardingIn
+from ..ratelimit import limit
+from ..schemas.auth import (
+    AuthOut, ChangePasswordIn, ConsentIn, LoginIn, OnboardingIn, ProfileIn, SignupIn, UserOut,
+)
 from ..security import (
     burn_verify,
     create_access_token,
@@ -93,7 +96,7 @@ def _issue_session(
     )
 
 
-@router.post("/signup", response_model=AuthOut, status_code=201)
+@router.post("/signup", response_model=AuthOut, status_code=201, dependencies=[Depends(limit("signup", 10, 60))])
 def signup(
     body: SignupIn,
     request: Request,
@@ -114,7 +117,7 @@ def signup(
     return _issue_session(db, user, request, response)
 
 
-@router.post("/login", response_model=AuthOut)
+@router.post("/login", response_model=AuthOut, dependencies=[Depends(limit("login", 20, 60))])
 def login(
     body: LoginIn,
     request: Request,
@@ -237,3 +240,48 @@ def complete_onboarding(
     user.onboarding_completed_at = utcnow()
     db.commit()
     return user
+
+
+@router.patch("/me", response_model=UserOut)
+def update_profile(
+    body: ProfileIn,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    if body.name is not None:
+        user.name = body.name
+    if body.email is not None and body.email.lower() != user.email:
+        # changing the login email needs the current password
+        if not body.current_password or not verify_password(body.current_password, user.password_hash):
+            raise HTTPException(403, "Enter your current password to change your email")
+        new = body.email.lower()
+        if db.scalar(select(User).where(User.email == new, User.id != user.id)):
+            raise HTTPException(409, "An account with this email already exists")
+        user.email = new
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "An account with this email already exists")
+    return user
+
+
+@router.post("/change-password", response_model=AuthOut)
+def change_password(
+    body: ChangePasswordIn,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    if not verify_password(body.current_password, user.password_hash):
+        raise HTTPException(403, "Your current password is incorrect")
+    user.password_hash = hash_password(body.new_password)
+    # sign out every other device, then start a fresh session on this one
+    db.execute(
+        update(RefreshToken)
+        .where(RefreshToken.user_id == user.id, RefreshToken.revoked_at.is_(None))
+        .values(revoked_at=utcnow())
+    )
+    db.commit()
+    return _issue_session(db, user, request, response)
