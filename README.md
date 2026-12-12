@@ -65,6 +65,7 @@ pytest
 
 ## Deploying (hosted demo)
 
+- **One-click backend:** `render.yaml` at the repo root is a Render Blueprint (New + > Blueprint). It generates `SECRET_KEY`, sets the cookie/proxy flags and asks for `FRONTEND_ORIGIN`.
 - **Backend** (Render, Railway or any host that runs Python): install `backend/requirements.txt`, start with
   `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Set `SECRET_KEY` (32+ characters), `COOKIE_SECURE=true`,
   `TRUST_PROXY=true` (behind the host's proxy), `FRONTEND_ORIGIN=<frontend URL>` and `SEED_DEMO=true`.

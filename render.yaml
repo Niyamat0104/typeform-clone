@@ -1,0 +1,23 @@
+# Render Blueprint: New + > Blueprint, pick this repo. Backend only; the frontend goes on Vercel.
+services:
+  - type: web
+    name: formora-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /docs
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: SECRET_KEY
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: TRUST_PROXY
+        value: "true"
+      - key: SEED_DEMO
+        value: "true"
+      - key: FRONTEND_ORIGIN
+        sync: false   # you'll be asked for your Vercel URL
