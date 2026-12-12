@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useHydrated } from "@/lib/store";
 
-const KEY = "askly-cookie-consent";
+const KEY = "formora-cookie-consent";
 
 export function CookieBanner() {
   const hydrated = useHydrated();
@@ -26,7 +26,7 @@ export function CookieBanner() {
   if (!show) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-[60] border-t border-line bg-white px-6 py-6 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] md:px-12">
+    <div className="fixed inset-x-0 bottom-0 z-[60] border-t border-line bg-surface px-6 py-6 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] md:px-12">
       <div className="mx-auto flex max-w-[1280px] flex-col gap-5 md:flex-row md:items-center md:justify-between">
         <div className="max-w-3xl">
           <h3 className="text-2xl">Cookie consent</h3>
@@ -44,7 +44,7 @@ export function CookieBanner() {
           </button>
           <button
             onClick={accept}
-            className="rounded-xl bg-ink px-6 py-3 font-medium text-white hover:bg-black"
+            className="rounded-xl bg-[#262627] px-6 py-3 font-medium text-white hover:bg-black dark:bg-plum-600 dark:hover:bg-plum-500"
           >
             Accept all cookies
           </button>

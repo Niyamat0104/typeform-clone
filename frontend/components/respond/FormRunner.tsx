@@ -5,10 +5,10 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Check, ChevronDown, ChevronUp, Globe } from "lucide-react";
 import type { AnswerValue, Ending, Field, Form, Media, Page } from "@/lib/types";
 import { RADIUS_PX } from "@/lib/themes";
-import { useStore } from "@/lib/store";
-import { uid } from "@/lib/id";
+import { responseId } from "@/lib/id";
+import { publicApi, type ResponsePayload } from "@/lib/publicApi";
 import { allFields, fieldNumber, initialVars, isAnswered, pipe, resolveNext, type Ctx } from "@/lib/logic";
-import { FieldInput } from "./Inputs";
+import { FieldInput } from "./FieldInput";
 
 export interface RunnerProps {
   form: Form;
@@ -16,7 +16,6 @@ export interface RunnerProps {
   /** force the narrow/mobile layout (used by the builder's mobile preview and embeds) */
   compact?: boolean;
   hidden?: Record<string, string>;
-  embed?: boolean;
 }
 
 type Stage = { kind: "welcome" } | { kind: "page"; id: string } | { kind: "ending"; id: string };
@@ -32,6 +31,10 @@ function validate(field: Field, v: AnswerValue): string | undefined {
     if (field.min !== undefined && Number(v) < field.min) return `Must be at least ${field.min}`;
     if (field.max !== undefined && Number(v) > field.max) return `Must be at most ${field.max}`;
   }
+  if (field.type === "address") {
+    const o = v as Record<string, string>;
+    if (field.required && !(o.line1 && o.city && o.zip && o.country)) return "Please complete the street, city, postcode and country";
+  }
   if (field.type === "contact_info") {
     const o = v as Record<string, string>;
     const act = Object.entries(field.contactFields ?? {}).filter(([, on]) => on).map(([k]) => k);
@@ -41,10 +44,7 @@ function validate(field: Field, v: AnswerValue): string | undefined {
   return undefined;
 }
 
-export function FormRunner({ form, mode, compact, hidden: hiddenProp, embed }: RunnerProps) {
-  const startResponse = useStore((s) => s.startResponse);
-  const patchResponse = useStore((s) => s.patchResponse);
-  const completeResponse = useStore((s) => s.completeResponse);
+export function FormRunner({ form, mode, compact, hidden: hiddenProp }: RunnerProps) {
   const theme = form.theme;
   const live = mode === "live";
 
@@ -66,6 +66,10 @@ export function FormRunner({ form, mode, compact, hidden: hiddenProp, embed }: R
   const [now] = useState(() => Date.now());
   const reached = useRef<string[]>([]);
   const startedAt = useRef(0);
+  const submitting = useRef(false);
+  const [sending, setSending] = useState(false);
+  const [formError, setFormError] = useState("");
+  const slug = form.share.slug;
 
   const tr = useCallback(
     (key: string, fallback: string) => (lang === "en" ? fallback : form.settings.translations[lang]?.[key] || fallback),
@@ -77,16 +81,21 @@ export function FormRunner({ form, mode, compact, hidden: hiddenProp, embed }: R
   const ending: Ending | undefined = stage.kind === "ending" ? form.endings.find((e) => e.id === stage.id) : undefined;
   const mobile = !!compact;
 
+  /** progress is saved as the respondent goes; a hiccup here must never interrupt them */
+  const sendProgress = (payload: Partial<ResponsePayload>) => {
+    if (!respRef.current) return;
+    publicApi.saveResponse(slug, respRef.current, {
+      answers: {}, reached: reached.current, vars: {}, hidden, lang, startedAt: startedAt.current,
+      device: typeof window !== "undefined" && window.innerWidth < 640 ? "mobile" : "desktop",
+      ...payload,
+    }).catch(() => {});
+  };
+
   const begin = () => {
     startedAt.current = Date.now();
     if (live) {
-      const id = uid("r");
-      respRef.current = id;
-      startResponse({
-        id, formId: form.id, startedAt: Date.now(), completed: false, answers: {}, reached: [],
-        lang, hidden, vars: initialVars(form),
-        device: typeof window !== "undefined" && window.innerWidth < 640 ? "mobile" : "desktop",
-      });
+      respRef.current = responseId();
+      sendProgress({ vars: initialVars(form) });
     }
   };
 
@@ -108,34 +117,55 @@ export function FormRunner({ form, mode, compact, hidden: hiddenProp, embed }: R
     setStage({ kind: "page", id: first.id });
   };
 
-  const submitPage = () => {
-    if (!page) return;
+  const submitPage = async () => {
+    if (!page || submitting.current) return;
     const errs: Record<string, string> = {};
     for (const f of page.fields) {
       const e = validate(f, answers[f.id]);
       if (e) errs[f.id] = e;
     }
     setErrors(errs);
+    setFormError("");
     if (Object.keys(errs).length) return;
 
     const { next, vars: nv } = resolveNext(form, page.id, ctx);
+    if (next.kind === "page") {
+      reached.current = [...new Set([...reached.current, next.id])];
+      sendProgress({ answers, vars: nv });
+      setVars(nv);
+      setDir(1);
+      setHistory((h) => [...h, page.id]);
+      setStage(next);
+      return;
+    }
+
+    const end = form.endings.find((e) => e.id === next.id) ?? form.endings[0];
+    if (respRef.current) {
+      // the final submit is validated by the server: only show the ending once it is accepted
+      submitting.current = true;
+      setSending(true);
+      try {
+        await publicApi.saveResponse(slug, respRef.current, {
+          answers, reached: reached.current, vars: nv, hidden, lang, startedAt: startedAt.current,
+          device: window.innerWidth < 640 ? "mobile" : "desktop", completed: true, endingId: end?.id,
+        });
+      } catch (e) {
+        submitting.current = false;
+        setSending(false);
+        setFormError(e instanceof Error ? e.message : "Couldn't submit your answers. Please try again.");
+        return;
+      }
+      setSending(false);
+    }
     setVars(nv);
     setDir(1);
     setHistory((h) => [...h, page.id]);
-    if (next.kind === "page") {
-      reached.current = [...new Set([...reached.current, next.id])];
-      if (respRef.current) patchResponse(respRef.current, { answers, reached: reached.current, vars: nv });
-      setStage(next);
-    } else {
-      const end = form.endings.find((e) => e.id === next.id) ?? form.endings[0];
-      if (respRef.current) completeResponse(respRef.current, { answers, reached: reached.current, vars: nv, endingId: end?.id });
-      if (end) {
-        setStage({ kind: "ending", id: end.id });
-        if (end.kind === "redirect" && end.redirectUrl && live) {
-          setTimeout(() => {
-            try { (window.top ?? window).location.href = end.redirectUrl!; } catch { window.location.href = end.redirectUrl!; }
-          }, 1200);
-        }
+    if (end) {
+      setStage({ kind: "ending", id: end.id });
+      if (end.kind === "redirect" && end.redirectUrl && live) {
+        setTimeout(() => {
+          try { (window.top ?? window).location.href = end.redirectUrl!; } catch { window.location.href = end.redirectUrl!; }
+        }, 1200);
       }
     }
   };
@@ -160,12 +190,20 @@ export function FormRunner({ form, mode, compact, hidden: hiddenProp, embed }: R
   // Enter to continue
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
-      if (e.key !== "Enter" || e.metaKey) return;
       const t = e.target as HTMLElement;
+      // ↑ / ↓ move between questions, unless the key belongs to the field (multi-line text, select, number or range stepper)
+      const ownsArrows = t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable ||
+        (t.tagName === "INPUT" && ["number", "range", "date", "radio"].includes((t as HTMLInputElement).type));
+      if ((e.key === "ArrowDown" || e.key === "ArrowUp") && stage.kind === "page" && !ownsArrows) {
+        e.preventDefault();
+        if (e.key === "ArrowDown") void submitPage(); else goBack();
+        return;
+      }
+      if (e.key !== "Enter" || e.metaKey) return;
       if (t.tagName === "TEXTAREA" && e.shiftKey) return;
       if (t.tagName === "BUTTON" && !t.dataset.ok) return;
       if (stage.kind === "welcome") { e.preventDefault(); startFromWelcome(); }
-      else if (stage.kind === "page") { e.preventDefault(); submitPage(); }
+      else if (stage.kind === "page") { e.preventDefault(); void submitPage(); }
     };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
@@ -262,7 +300,7 @@ export function FormRunner({ form, mode, compact, hidden: hiddenProp, embed }: R
                           field={f}
                           value={answers[f.id]}
                           onChange={(v) => { setAnswers((a) => ({ ...a, [f.id]: v })); setErrors((e) => ({ ...e, [f.id]: "" })); }}
-                          onSubmit={() => submitRef.current()}
+                          onSubmit={() => void submitRef.current()}
                           theme={theme}
                           autoFocus={idx === 0}
                           tr={tr}
@@ -279,12 +317,13 @@ export function FormRunner({ form, mode, compact, hidden: hiddenProp, embed }: R
             );
           })}
           <div className="flex items-center gap-4">
-            <button data-ok onClick={submitPage} className="inline-flex items-center gap-2 px-5 py-2.5 text-[20px] font-medium transition hover:opacity-90" style={btnStyle}>
-              {page.fields.length === 1 && page.fields[0].type === "statement" ? page.fields[0].buttonText || "Continue" : tr("ok", "OK")}
+            <button data-ok onClick={() => void submitPage()} disabled={sending} className="inline-flex items-center gap-2 px-5 py-2.5 text-[20px] font-medium transition hover:opacity-90 disabled:opacity-60" style={btnStyle}>
+              {sending ? "Submitting…" : page.fields.length === 1 && page.fields[0].type === "statement" ? page.fields[0].buttonText || "Continue" : tr("ok", "OK")}
               <Check size={20} />
             </button>
             <span className="hidden text-[14px] opacity-60 md:inline" style={{ color: theme.question }}>press <b>Enter ↵</b></span>
           </div>
+          {formError && <p role="alert" className="inline-block rounded bg-red-500/90 px-3 py-1 text-[14px] text-white">{formError}</p>}
         </motion.div>
       )}
 
@@ -319,7 +358,7 @@ export function FormRunner({ form, mode, compact, hidden: hiddenProp, embed }: R
     <div
       className="relative flex h-full min-h-[480px] w-full flex-col overflow-hidden"
       style={{
-        background: theme.background,
+        backgroundColor: theme.background,
         fontFamily: theme.font,
         backgroundImage: bg ? `url("${bg}")` : undefined,
         backgroundSize: "cover",
@@ -338,10 +377,8 @@ export function FormRunner({ form, mode, compact, hidden: hiddenProp, embed }: R
         </div>
       )}
 
-      {embed ? null : null}
-
       <div className={`relative z-10 flex min-h-0 flex-1 ${splitSide === "split-left" ? "flex-row-reverse" : "flex-row"}`}>
-        <div className={`flex min-h-0 flex-1 items-center overflow-y-auto ${mobile ? "px-6 py-16" : "px-10 py-16 md:px-20"}`}>
+        <div className={`flex min-h-0 flex-1 items-center overflow-y-auto ${mobile ? "px-6 py-16" : "px-10 py-16 md:px-20"} ${!mobile && stage.kind !== "welcome" && media?.layout === "float-left" ? "md:pl-[30%]" : ""} ${!mobile && stage.kind !== "welcome" && media?.layout === "float-right" ? "md:pr-[30%]" : ""}`}>
           {content}
         </div>
         {splitSide && media && (
@@ -378,11 +415,11 @@ export function FormRunner({ form, mode, compact, hidden: hiddenProp, embed }: R
           {stage.kind === "page" && (
             <div className="flex overflow-hidden rounded-md" style={{ background: theme.button, color: theme.buttonText }}>
               <button aria-label="Previous question" onClick={goBack} className="p-1.5 hover:opacity-80"><ChevronUp size={18} /></button>
-              <button aria-label="Next question" onClick={submitPage} className="p-1.5 hover:opacity-80"><ChevronDown size={18} /></button>
+              <button aria-label="Next question" onClick={() => void submitPage()} className="p-1.5 hover:opacity-80"><ChevronDown size={18} /></button>
             </div>
           )}
           {brand && (
-            <span className="rounded-md bg-white px-2 py-1 text-[12px] font-medium text-ink shadow-sm">Powered by <b>Askly</b></span>
+            <span className="rounded-md bg-white px-2 py-1 text-[12px] font-medium text-ink shadow-sm">Powered by <b>Formora</b></span>
           )}
         </div>
       </div>
@@ -396,7 +433,7 @@ function MediaView({ m, className = "" }: { m: Media; className?: string }) {
       ? <iframe src={toEmbed(m.src)} className={`aspect-video w-full rounded-lg ${className}`} allowFullScreen title="Video" />
       : <video src={m.src} controls className={`w-full rounded-lg ${className}`} />
   ) : (
-    // eslint-disable-next-line @next/next/no-img-element
+     
     <img src={m.src} alt="" className={`h-full w-full object-cover ${className}`} />
   );
 }

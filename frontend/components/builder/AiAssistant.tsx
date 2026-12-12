@@ -25,7 +25,7 @@ export function AiAssistant({ form, update, onClose }: { form: Form; update: (fn
   };
 
   return (
-    <aside className="flex w-full shrink-0 flex-col border-l border-line bg-white md:w-[340px]" aria-label="AI assistant">
+    <aside className="flex min-h-0 w-full flex-1 flex-col rounded-2xl border border-line bg-surface" aria-label="AI assistant">
       <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
         <h2 className="flex items-center gap-2 text-[15px] font-semibold"><Sparkles size={16} className="text-plum-600" /> AI assistant</h2>
         <button onClick={onClose} aria-label="Close assistant" className="rounded p-1 hover:bg-lilac"><X size={16} /></button>

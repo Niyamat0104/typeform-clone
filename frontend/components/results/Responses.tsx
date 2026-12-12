@@ -51,7 +51,7 @@ export function Responses({ form, rs }: { form: Form; rs: FormResponse[] }) {
       </div>
 
       {rows.length === 0 ? <Empty title="No responses match">Adjust the filters, or submit the form to see responses here.</Empty> : (
-        <div className="overflow-x-auto rounded-2xl border border-line bg-white">
+        <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
           <table className="w-full min-w-[640px] text-left text-[13px]">
             <thead className="bg-lilac/60 text-[11px] uppercase tracking-wide text-ink/50">
               <tr>
@@ -80,7 +80,7 @@ export function Responses({ form, rs }: { form: Form; rs: FormResponse[] }) {
       {open && (
         <div className="fixed inset-0 z-[90] flex justify-end">
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(undefined)} />
-          <aside className="relative flex h-full w-full max-w-md flex-col bg-white shadow-2xl" aria-label="Response details">
+          <aside className="relative flex h-full w-full max-w-md flex-col bg-surface shadow-2xl" aria-label="Response details">
             <div className="flex items-center justify-between border-b border-line px-5 py-4">
               <div><h3 className="font-semibold">Response</h3><p className="text-[12px] text-ink/50">{new Date(open.submittedAt ?? open.startedAt).toLocaleString()} · {open.device}</p></div>
               <button aria-label="Close" onClick={() => setOpen(undefined)} className="rounded p-1 hover:bg-lilac"><X size={18} /></button>
@@ -88,7 +88,7 @@ export function Responses({ form, rs }: { form: Form; rs: FormResponse[] }) {
             <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
               {fields.map((f) => (
                 <div key={f.id}><p className="text-[12px] text-ink/50">{plain(f.title)}</p>
-                  {f.type === "signature" && typeof open.answers[f.id] === "string" ? <img src={String(open.answers[f.id])} alt="Signature" className="mt-1 h-16 rounded border border-line bg-white" /> : <p className="mt-0.5 text-[15px]">{answerText(f, open.answers[f.id]) || <span className="text-ink/30">No answer</span>}</p>}
+                  {f.type === "video_audio" && typeof open.answers[f.id] === "object" && (open.answers[f.id] as Record<string, string>).dataUrl ? ((open.answers[f.id] as Record<string, string>).kind === "video" ? <video src={(open.answers[f.id] as Record<string, string>).dataUrl} controls className="mt-1 max-h-60 rounded bg-black" /> : <audio src={(open.answers[f.id] as Record<string, string>).dataUrl} controls className="mt-1" />) : f.type === "signature" && typeof open.answers[f.id] === "string" ? <img src={String(open.answers[f.id])} alt="Signature" className="mt-1 h-16 rounded border border-line bg-surface" /> : <p className="mt-0.5 text-[15px]">{answerText(f, open.answers[f.id]) || <span className="text-ink/30">No answer</span>}</p>}
                 </div>
               ))}
               {form.hiddenFields.map((h) => <div key={h}><p className="text-[12px] text-ink/50">URL parameter: {h}</p><p className="text-[15px]">{open.hidden[h] || "–"}</p></div>)}

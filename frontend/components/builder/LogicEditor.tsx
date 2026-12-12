@@ -85,7 +85,7 @@ export function LogicEditor({ form, pageId, onClose, update }: { form: Form; pag
               <div className="flex items-center gap-3 pl-12">
                 <button onClick={() => mut((l) => { l.rules[ri].conditions.push({ id: uid("k"), ref: `field:${fields[fields.length - 1]?.id}`, op: "is", value: "" }); })} className="text-[13px] text-plum-600">+ Add condition</button>
                 {r.conditions.length > 1 && (
-                  <select aria-label="Match mode" value={r.match} onChange={(e) => mut((l) => { l.rules[ri].match = e.target.value as Rule["match"]; })} className="rounded border border-line bg-white px-2 py-0.5 text-[12px]">
+                  <select aria-label="Match mode" value={r.match} onChange={(e) => mut((l) => { l.rules[ri].match = e.target.value as Rule["match"]; })} className="rounded border border-line bg-surface px-2 py-0.5 text-[12px]">
                     <option value="all">match ALL</option><option value="any">match ANY</option>
                   </select>
                 )}

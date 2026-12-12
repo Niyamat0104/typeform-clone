@@ -10,7 +10,7 @@ export function Logo({ className = "" }: { className?: string }) {
           strokeLinecap="round"
         />
       </svg>
-      <span className="text-[22px] font-semibold tracking-tight">Askly</span>
+      <span className="text-[22px] font-semibold tracking-tight">Formora</span>
     </span>
   );
 }

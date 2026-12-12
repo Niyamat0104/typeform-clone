@@ -5,6 +5,7 @@ export type FieldType =
   | "phone"
   | "website"
   | "contact_info"
+  | "address"
   | "number"
   | "date"
   | "multiple_choice"
@@ -19,6 +20,7 @@ export type FieldType =
   | "file_upload"
   | "scheduler"
   | "signature"
+  | "video_audio"
   | "statement";
 
 export interface Choice {
@@ -73,6 +75,9 @@ export interface Field {
   scheduler?: { provider: "google" | "calendly"; url: string; durationMin: number };
   // file upload
   maxFileMb?: number;
+  // video & audio answers
+  recordMode?: "both" | "audio" | "video";
+  maxSeconds?: number;
 }
 
 export interface Page {
@@ -168,6 +173,8 @@ export interface Theme {
 export interface FormSettings {
   removeBranding: boolean;
   closeDate?: string;
+  /** closeDate as epoch ms, so the server can enforce it */
+  closeAt?: number;
   closedMessage: string;
   showProgress: boolean;
   showNumbers: boolean;
@@ -175,6 +182,8 @@ export interface FormSettings {
   languages: { code: string; name: string }[];
   translations: Record<string, Record<string, string>>;
   reportShared: boolean;
+  /** add respondents to Contacts automatically (default on) */
+  syncContacts?: boolean;
 }
 
 export interface ShareConfig {
@@ -264,8 +273,11 @@ export interface Org {
 }
 
 export interface User {
+  id: number;
   name: string;
   email: string;
+  termsAcceptedAt?: string | null;
+  onboardingCompletedAt?: string | null;
   prefs: { product: boolean; tips: boolean; newsletter: boolean };
 }
 

@@ -2,10 +2,11 @@
 
 import { Copy, GitBranch, Trash2 } from "lucide-react";
 import type { Field, FieldType, Form } from "@/lib/types";
-import { CHOICE_TYPES, TYPES, TYPE_BY_ID, mkChoice } from "@/lib/questionTypes";
+import { CHOICE_TYPES, TYPE_BY_ID, mkChoice } from "@/lib/questionTypes";
 import { allFields } from "@/lib/logic";
 import { uid } from "@/lib/id";
-import { Label, Toggle, cn, inputCls } from "@/components/ui/ui";
+import { Label, Toggle as BaseToggle, cn, inputCls } from "@/components/ui/ui";
+import { TypePicker } from "./TypePicker";
 import { MediaControl } from "./MediaControl";
 import type { Sel } from "./Outline";
 
@@ -17,11 +18,13 @@ interface Props {
   openLogic: (pageId: string) => void;
 }
 
+const Toggle = (p: React.ComponentProps<typeof BaseToggle>) => <BaseToggle neutral {...p} />;
+
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="border-b border-line px-5 py-4">
-      <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-wide text-ink/45">{title}</h3>
-      <div className="space-y-3">{children}</div>
+    <section className="mx-5 border-b border-line py-5 last:border-b-0">
+      <h3 className="mb-4 text-[16px] font-semibold text-ink">{title}</h3>
+      <div className="space-y-4">{children}</div>
     </section>
   );
 }
@@ -65,18 +68,17 @@ export function FieldSettings({ form, sel, setSel, update, openLogic }: Props) {
 
   const changeType = (type: FieldType) =>
     set((x) => {
-      const defaults = TYPE_BY_ID[type];
-      void defaults;
       x.type = type;
       const wantsChoices = CHOICE_TYPES.includes(type);
       if (wantsChoices && type === "yes_no") x.choices = [{ id: "yes", label: "Yes" }, { id: "no", label: "No" }];
       else if (wantsChoices && (!x.choices || x.choices.length < 2 || (x.choices[0]?.id === "yes" && type !== "yes_no"))) x.choices = [mkChoice("Choice 1"), mkChoice("Choice 2"), mkChoice("Choice 3")];
-      if (!wantsChoices) x.choices = type === "legal" ? undefined : undefined;
+      if (!wantsChoices) x.choices = undefined;
       if (type === "rating") { x.steps = x.steps && x.steps <= 10 ? x.steps : 5; x.shape ??= "star"; }
       if (type === "opinion_scale") { x.steps = 10; x.startAtOne ??= true; }
       if (type === "contact_info") x.contactFields ??= { firstName: true, lastName: true, email: true, phone: false, company: false };
       if (type === "scheduler") x.scheduler ??= { provider: "google", url: "", durationMin: 30 };
       if (type === "file_upload") x.maxFileMb ??= 5;
+      if (type === "video_audio") { x.recordMode ??= "both"; x.maxSeconds ??= 30; }
     });
 
   const prior = form.pages.slice(0, form.pages.indexOf(page) + 1).flatMap((p) => p.fields).filter((p) => p.id !== f.id && p.type !== "statement");
@@ -89,18 +91,14 @@ export function FieldSettings({ form, sel, setSel, update, openLogic }: Props) {
 
   return (
     <Panel title="Question settings">
-      <Section title="Type">
-        <select aria-label="Question type" value={f.type} onChange={(e) => changeType(e.target.value as FieldType)} className={inputCls}>
-          {[...new Set(TYPES.map((t) => t.group))].map((g) => (
-            <optgroup key={g} label={g}>{TYPES.filter((t) => t.group === g).map((t) => <option key={t.type} value={t.type}>{t.label}</option>)}</optgroup>
-          ))}
-        </select>
+      <Section title="Answer">
+        <TypePicker value={f.type} onChange={changeType} />
         <p className="text-[12px] text-ink/50">{meta.blurb}</p>
       </Section>
 
       <Section title="Settings">
         {f.type !== "statement" && f.type !== "legal" && (
-          <Toggle label="Required" checked={f.required} onChange={(v) => set((x) => { x.required = v; })} />
+          <Toggle label="Required" hint="Respondents can't continue until they answer" checked={f.required} onChange={(v) => set((x) => { x.required = v; })} />
         )}
         {f.type === "legal" && <p className="text-[13px] text-ink/60">Legal questions always have to be accepted.</p>}
         {(f.type === "multiple_choice") && (
@@ -148,6 +146,15 @@ export function FieldSettings({ form, sel, setSel, update, openLogic }: Props) {
               <Toggle key={k} label={label} checked={!!f.contactFields?.[k]} onChange={(v) => set((x) => { x.contactFields = { ...(x.contactFields ?? {}), [k]: v }; })} />
             ))}
           </div>
+        )}
+        {f.type === "video_audio" && (
+          <>
+            <div><Label>Respondents can record</Label>
+              <select className={inputCls} value={f.recordMode ?? "both"} onChange={(e) => set((x) => { x.recordMode = e.target.value as Field["recordMode"]; })}>
+                <option value="both">Video or audio</option><option value="video">Video only</option><option value="audio">Audio only</option>
+              </select></div>
+            <div><Label>Maximum length (seconds)</Label><input type="number" min={5} max={60} className={inputCls} value={f.maxSeconds ?? 30} onChange={(e) => set((x) => { x.maxSeconds = Math.min(60, Math.max(5, Number(e.target.value) || 30)); })} /></div>
+          </>
         )}
         {f.type === "scheduler" && f.scheduler && (
           <>
@@ -197,8 +204,7 @@ export function FieldSettings({ form, sel, setSel, update, openLogic }: Props) {
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <aside className="flex w-full shrink-0 flex-col overflow-y-auto border-l border-line bg-white md:w-[320px]" aria-label="Settings panel">
-      <div className="border-b border-line px-5 py-3.5"><h2 className="text-[15px] font-semibold">{title}</h2></div>
+    <aside className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto rounded-2xl bg-ink/[0.035] pb-2" aria-label={title}>
       {children}
     </aside>
   );

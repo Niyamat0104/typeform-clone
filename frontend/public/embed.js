@@ -1,5 +1,5 @@
-/* Askly embed helper: popup, slider, popover and side tab launchers.
-   Usage: <button data-askly-form="https://host/f/abc" data-askly-type="popup">Open</button>
+/* Formora embed helper: popup, slider, popover and side tab launchers.
+   Usage: <button data-formora-form="https://host/f/abc" data-formora-type="popup">Open</button>
           <script src="https://host/embed.js"></script> */
 (function () {
   function overlay(url, type) {
@@ -18,11 +18,11 @@
     box.appendChild(f); box.appendChild(x); o.appendChild(box); document.body.appendChild(o);
   }
   function init() {
-    document.querySelectorAll("[data-askly-form]").forEach(function (el) {
-      var url = el.getAttribute("data-askly-form"), type = el.getAttribute("data-askly-type") || "popup";
+    document.querySelectorAll("[data-formora-form]").forEach(function (el) {
+      var url = el.getAttribute("data-formora-form"), type = el.getAttribute("data-formora-type") || "popup";
       if (type === "sidetab" && el.tagName === "SCRIPT") {
         var b = document.createElement("button");
-        b.textContent = el.getAttribute("data-askly-label") || "Feedback";
+        b.textContent = el.getAttribute("data-formora-label") || "Feedback";
         b.style.cssText = "position:fixed;right:0;top:50%;transform:translateY(-50%) rotate(-90deg);transform-origin:100% 100%;z-index:99998;background:#6d3a8c;color:#fff;border:0;padding:10px 18px;border-radius:8px 8px 0 0;cursor:pointer;font:600 14px system-ui";
         b.onclick = function () { overlay(url, "slider"); };
         document.body.appendChild(b);

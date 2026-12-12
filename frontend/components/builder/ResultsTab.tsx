@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Check, Copy, Share2 } from "lucide-react";
 import { useForm } from "@/lib/useForm";
 import { useStore } from "@/lib/store";
+import { useLive } from "@/lib/useSession";
 import { Button, Empty, cn, copyText } from "@/components/ui/ui";
 import { Performance } from "@/components/results/Performance";
 import { Summary } from "@/components/results/Summary";
@@ -14,6 +15,7 @@ const TABS = [["performance", "Form performance"], ["summary", "Response summary
 
 export function ResultsTab({ id }: { id: string }) {
   const { form, update } = useForm(id);
+  useLive();
   const all = useStore((s) => s.responses);
   const addDemo = useStore((s) => s.addDemoResponses);
   const [tab, setTab] = useState<(typeof TABS)[number][0]>("performance");
@@ -26,7 +28,7 @@ export function ResultsTab({ id }: { id: string }) {
     <div className="h-full overflow-y-auto bg-paper">
       <div className="mx-auto max-w-6xl px-4 py-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-1 rounded-xl bg-white p-1 ring-1 ring-line" role="tablist">
+          <div className="flex flex-wrap gap-1 rounded-xl bg-surface p-1 ring-1 ring-line" role="tablist">
             {TABS.map(([k, l]) => (
               <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cn("rounded-lg px-4 py-2 text-[14px]", tab === k ? "bg-plum-600 font-medium text-white" : "text-ink/65 hover:bg-lilac")}>{l}</button>
             ))}

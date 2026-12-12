@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Plus, Trash2, Workflow } from "lucide-react";
 import { useStore } from "@/lib/store";
+import { useLive } from "@/lib/useSession";
 import { allFields, plain } from "@/lib/logic";
 import { uid } from "@/lib/id";
 import { Button, Empty, Label, Modal, Toggle, inputCls } from "@/components/ui/ui";
@@ -17,6 +18,7 @@ const ACTIONS: { id: Automation["action"]; label: string; ph: string }[] = [
 
 export default function Automations() {
   const { automations, forms, addAutomation, updateAutomation, deleteAutomation } = useStore();
+  useLive();
   const [open, setOpen] = useState(false);
   const blank = (): Automation => ({ id: uid("au"), name: "", enabled: true, formId: forms[0]?.id ?? "", action: "tag", actionValue: "", runs: [] });
   const [draft, setDraft] = useState<Automation>(blank());
@@ -36,7 +38,7 @@ export default function Automations() {
           const f = forms.find((x) => x.id === a.formId);
           const act = ACTIONS.find((x) => x.id === a.action);
           return (
-            <div key={a.id} className="rounded-2xl border border-line bg-white p-5">
+            <div key={a.id} className="rounded-2xl border border-line bg-surface p-5">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0"><h3 className="font-semibold">{a.name}</h3>
                   <p className="mt-1 text-[14px] text-ink/65">When <b>{f?.title ?? "(deleted form)"}</b> is submitted{a.conditionRef && f ? <> and <b>{allFields(f).find((x) => `field:${x.id}` === a.conditionRef)?.title && plain(allFields(f).find((x) => `field:${x.id}` === a.conditionRef)!.title).slice(0, 30)}</b> is “{a.conditionValue}”</> : null} → {act?.label.toLowerCase()} <b>{a.actionValue}</b></p></div>

@@ -127,15 +127,15 @@ export function UseCaseTabs() {
                 background: `linear-gradient(135deg, ${t.from}, ${t.to})`,
               }}
             >
-              <div className="w-[78%] rounded-2xl bg-white/95 p-7 shadow-2xl">
-                <p className="text-sm text-ink/50">1 →</p>
+              <div className="w-[78%] rounded-2xl bg-white/95 p-7 text-[#262627] shadow-2xl">
+                <p className="text-sm text-[#262627]/50">1 →</p>
                 <p className="mt-1 text-2xl font-bold leading-tight">
                   Share your email for a free virtual class
                 </p>
-                <div className="mt-6 border-b border-ink/30 pb-2 text-lg text-ink/50">
+                <div className="mt-6 border-b border-[#262627]/30 pb-2 text-lg text-[#262627]/50">
                   name@example.com
                 </div>
-                <button className="mt-6 rounded-md bg-ink px-5 py-2 font-medium text-white">
+                <button className="mt-6 rounded-md bg-[#262627] px-5 py-2 font-medium text-white">
                   Submit
                 </button>
               </div>

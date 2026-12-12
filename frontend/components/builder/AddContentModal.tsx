@@ -1,35 +1,58 @@
 "use client";
 
 import { useState } from "react";
-import { Search } from "lucide-react";
-import { TYPES } from "@/lib/questionTypes";
 import type { FieldType } from "@/lib/types";
-import { Modal, inputCls } from "@/components/ui/ui";
+import { Modal, cn } from "@/components/ui/ui";
+import { ElementsTab } from "./addcontent/ElementsTab";
+import { ImportTab, type ImportedQuestion } from "./addcontent/ImportTab";
+import { AiTab } from "./addcontent/AiTab";
+import type { Entry } from "./addcontent/catalog";
 
-export function AddContentModal({ open, onClose, onPick, intoPage }: { open: boolean; onClose: () => void; onPick: (t: FieldType) => void; intoPage: boolean }) {
-  const [q, setQ] = useState("");
-  const list = TYPES.filter((t) => (t.label + t.blurb + t.group).toLowerCase().includes(q.toLowerCase()));
-  const groups = [...new Set(list.map((t) => t.group))];
+type Tab = "elements" | "import" | "ai";
+const TABS: [Tab, string][] = [["elements", "Add form elements"], ["import", "Import questions"], ["ai", "Create with AI"]];
+
+interface Props {
+  open: boolean;
+  onClose: () => void;
+  /** adding into an existing page rather than as a new page */
+  intoPage: boolean;
+  onPickField: (t: FieldType, opts?: { checkbox?: boolean }) => void;
+  onAddWelcome: () => void;
+  onAddEnding: (redirect: boolean) => void;
+  onImport: (qs: ImportedQuestion[]) => void;
+  onAi: (text: string) => string;
+  onOpenApps: () => void;
+}
+
+/** "Add content" dialog: elements, import, or AI. Each tab lives in ./addcontent. */
+export function AddContentModal({ open, onClose, intoPage, onPickField, onAddWelcome, onAddEnding, onImport, onAi, onOpenApps }: Props) {
+  const [tab, setTab] = useState<Tab>("elements");
+  const [dragging, setDragging] = useState(false);
+  const close = () => { setTab("elements"); setDragging(false); onClose(); };
+
+  const pick = (e: Entry) => {
+    const a = e.action;
+    if (a.kind === "field") onPickField(a.type, { checkbox: a.checkbox });
+    else if (a.kind === "welcome") onAddWelcome();
+    else if (a.kind === "ending") onAddEnding(a.redirect);
+    close();
+  };
+
   return (
-    <Modal open={open} onClose={() => { setQ(""); onClose(); }} title={intoPage ? "Add a question to this page" : "Add content"} width="max-w-3xl">
-      <div className="relative mb-5">
-        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink/40" />
-        <input autoFocus className={`${inputCls} pl-9`} placeholder="Search question types" value={q} onChange={(e) => setQ(e.target.value)} />
-      </div>
-      {groups.length === 0 && <p className="py-8 text-center text-ink/50">No question types match “{q}”.</p>}
-      {groups.map((g) => (
-        <div key={g} className="mb-5">
-          <h3 className="mb-2 text-[12px] font-semibold uppercase tracking-wide text-ink/45">{g}</h3>
-          <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3">
-            {list.filter((t) => t.group === g).map((t) => (
-              <button key={t.type} onClick={() => { onPick(t.type); setQ(""); }} className="flex items-center gap-3 rounded-xl border border-line p-3 text-left transition hover:border-plum-500 hover:bg-lilac">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white" style={{ background: t.color }}><t.icon size={17} /></span>
-                <span className="min-w-0"><span className="block text-[14px] font-medium">{t.label}</span><span className="block truncate text-[12px] text-ink/50">{t.blurb}</span></span>
-              </button>
-            ))}
-          </div>
+    <div className={dragging && open ? "pointer-events-none opacity-0" : undefined} aria-hidden={dragging && open}>
+    <Modal open={open} onClose={close} width="max-w-5xl"
+      header={
+        <div className="flex gap-1" role="tablist">
+          {TABS.filter(([k]) => !(intoPage && k !== "elements")).map(([k, l]) => (
+            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+              className={cn("rounded-lg px-3 py-1.5 text-[15px]", tab === k ? "bg-lilac font-semibold text-plum-600" : "text-ink/65 hover:bg-lilac/60")}>{l}</button>
+          ))}
         </div>
-      ))}
+      }>
+      {tab === "elements" && <ElementsTab intoPage={intoPage} onDragState={intoPage ? undefined : setDragging} onPick={pick} onOpenApps={() => { close(); onOpenApps(); }} />}
+      {tab === "import" && <ImportTab onImport={(qs) => { onImport(qs); close(); }} />}
+      {tab === "ai" && <AiTab run={onAi} />}
     </Modal>
+    </div>
   );
 }
