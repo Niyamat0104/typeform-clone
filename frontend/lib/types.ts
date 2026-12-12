@@ -5,6 +5,7 @@ export type FieldType =
   | "phone"
   | "website"
   | "contact_info"
+  | "address"
   | "number"
   | "date"
   | "multiple_choice"

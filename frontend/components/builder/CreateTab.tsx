@@ -44,8 +44,9 @@ export function CreateTab({ id }: { id: string }) {
     form.pages.some((p) => p.fields.some((f) => f.id === rawSel.id));
   const sel: Sel = valid ? rawSel : { kind: "field", id: form.pages[0]?.fields[0]?.id ?? "" };
 
-  const addField = (type: FieldType) => {
+  const addField = (type: FieldType, opts?: { checkbox?: boolean }) => {
     const field = makeField(type);
+    if (opts?.checkbox) { field.multiple = true; field.title = "Select all that apply"; }
     update((f) => {
       if (adding?.pageId) f.pages.find((p) => p.id === adding.pageId)?.fields.push(field);
       else f.pages.push({ id: uid("p"), fields: [field] });

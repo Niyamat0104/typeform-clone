@@ -32,6 +32,10 @@ function validate(field: Field, v: AnswerValue): string | undefined {
     if (field.min !== undefined && Number(v) < field.min) return `Must be at least ${field.min}`;
     if (field.max !== undefined && Number(v) > field.max) return `Must be at most ${field.max}`;
   }
+  if (field.type === "address") {
+    const o = v as Record<string, string>;
+    if (field.required && !(o.line1 && o.city && o.zip && o.country)) return "Please complete the street, city, postcode and country";
+  }
   if (field.type === "contact_info") {
     const o = v as Record<string, string>;
     const act = Object.entries(field.contactFields ?? {}).filter(([, on]) => on).map(([k]) => k);

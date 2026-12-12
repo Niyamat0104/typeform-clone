@@ -138,6 +138,14 @@ export function Canvas({ form, sel, setSel, update, device, onAddToPage }: Props
             ))}
           </div>
         );
+      case "address":
+        return (
+          <div className="grid max-w-xl grid-cols-2 gap-4">
+            {["Address", "Address line 2", "City", "State / Region", "Postcode / ZIP", "Country"].map((l, i) => (
+              <div key={l} className={`border-b pb-1 text-[15px] opacity-70 ${i < 2 ? "col-span-2" : ""}`} style={answerStyle}>{l}</div>
+            ))}
+          </div>
+        );
       case "scheduler":
         return <div className="inline-block border px-4 py-3 text-[16px]" style={{ ...answerStyle, borderRadius: 10 }}>📅 {f.scheduler?.provider === "calendly" ? "Calendly booking" : "Google Calendar slots"} · {f.scheduler?.durationMin} min</div>;
       case "signature":

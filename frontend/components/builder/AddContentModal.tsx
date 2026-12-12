@@ -16,7 +16,7 @@ interface Props {
   onClose: () => void;
   /** adding into an existing page rather than as a new page */
   intoPage: boolean;
-  onPickField: (t: FieldType) => void;
+  onPickField: (t: FieldType, opts?: { checkbox?: boolean }) => void;
   onAddWelcome: () => void;
   onAddEnding: (redirect: boolean) => void;
   onImport: (qs: ImportedQuestion[]) => void;
@@ -31,7 +31,7 @@ export function AddContentModal({ open, onClose, intoPage, onPickField, onAddWel
 
   const pick = (e: Entry) => {
     const a = e.action;
-    if (a.kind === "field") onPickField(a.type);
+    if (a.kind === "field") onPickField(a.type, { checkbox: a.checkbox });
     else if (a.kind === "welcome") onAddWelcome();
     else if (a.kind === "ending") onAddEnding(a.redirect);
     close();

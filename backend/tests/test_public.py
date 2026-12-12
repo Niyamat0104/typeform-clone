@@ -174,3 +174,17 @@ def test_questions_options_and_answers_are_stored_relationally(client):
         rows = db.scalars(select(ResponseAnswer).where(ResponseAnswer.response_id == "z" * 20)).all()
         assert {a.field_id: a.value for a in rows} == {"f1": "Ava Patel", "f2": "ava@example.com"}
         assert all(a.question_id is not None for a in rows)
+
+
+def test_address_answer_is_validated_and_stored(client):
+    h = signup(client, "o_addr@example.com")
+    def add(c):
+        c["pages"][0]["fields"].append({"id": "fa", "type": "address", "title": "Where do you live?", "required": True})
+    slug = _published(client, h, mutate=add)["share"]["slug"]
+    url = lambda rid: f"/api/v1/public/forms/{slug}/responses/{rid}"
+    body = {"reached": ["p1"], "completed": True}
+    r = client.put(url("a" * 20), json={**body, "answers": _answers(fa={"line1": "1 Main St"})})
+    assert r.status_code == 422
+    full = {"line1": "1 Main St", "city": "Pune", "zip": "411001", "country": "India"}
+    r = client.put(url("b" * 20), json={**body, "answers": _answers(fa=full)})
+    assert r.status_code == 200, r.text

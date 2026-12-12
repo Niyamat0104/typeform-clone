@@ -50,6 +50,7 @@ export function answerText(field: Field, v: AnswerValue): string {
     case "legal":
       return v ? "Accepted" : "";
     case "contact_info":
+    case "address":
       return typeof v === "object" && !Array.isArray(v)
         ? Object.values(v as Record<string, string>).filter(Boolean).join(" · ")
         : String(v);

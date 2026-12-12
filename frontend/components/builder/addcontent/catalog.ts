@@ -1,5 +1,5 @@
 import {
-  CheckSquare, CreditCard, Flag, HelpCircle, Layers, MapPin, MessageCircleQuestion, PanelTop, Sparkles, SplitSquareHorizontal,
+  CheckSquare, CreditCard, Flag, HelpCircle, Layers, MessageCircleQuestion, PanelTop, Sparkles, SplitSquareHorizontal,
   Table2, Video, Link2, type LucideIcon,
 } from "lucide-react";
 import type { FieldType } from "@/lib/types";
@@ -7,7 +7,7 @@ import { TYPE_BY_ID } from "@/lib/questionTypes";
 
 /** What happens when an entry is picked. */
 export type EntryAction =
-  | { kind: "field"; type: FieldType }
+  | { kind: "field"; type: FieldType; checkbox?: boolean }
   | { kind: "welcome" }
   | { kind: "ending"; redirect: boolean }
   | { kind: "soon" };
@@ -32,11 +32,11 @@ const soon = (id: string, label: string, icon: LucideIcon, color: string): Entry
 /** Three columns, like the picker layout. */
 export const COLUMNS: Category[][] = [
   [
-    { title: "Contact info", entries: [field("contact_info", "Contact Info"), field("email"), field("phone", "Phone Number"), soon("address", "Address", MapPin, "#c9588f"), field("website")] },
+    { title: "Contact info", entries: [field("contact_info", "Contact Info"), field("email"), field("phone", "Phone Number"), field("address"), field("website")] },
     { title: "Text & Video", entries: [field("long_text", "Long Text"), field("short_text", "Short Text"), soon("video", "Video and Audio", Video, "#2e8a6b"), soon("clarify", "Clarify with AI", Sparkles, "#2e8a6b"), soon("faq", "FAQ with AI", MessageCircleQuestion, "#2e8a6b")] },
   ],
   [
-    { title: "Choice", entries: [field("multiple_choice", "Multiple Choice"), field("dropdown"), field("picture_choice", "Picture Choice"), field("yes_no", "Yes/No"), field("legal"), soon("checkbox", "Checkbox", CheckSquare, "#7a4cc2")] },
+    { title: "Choice", entries: [field("multiple_choice", "Multiple Choice"), field("dropdown"), field("picture_choice", "Picture Choice"), field("yes_no", "Yes/No"), field("legal"), { id: "checkbox", label: "Checkbox", icon: CheckSquare, color: "#7a4cc2", action: { kind: "field", type: "multiple_choice", checkbox: true } }] },
     { title: "Other", entries: [field("number"), field("date"), field("signature"), soon("payment", "Payment", CreditCard, "#3a79c4"), field("file_upload", "File Upload"), field("scheduler")] },
   ],
   [

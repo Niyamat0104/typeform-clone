@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Check } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { Button, Label, Toggle, inputCls } from "@/components/ui/ui";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { ApiError } from "@/lib/api";
 
 export default function Account() {
@@ -34,7 +35,7 @@ export default function Account() {
         <div><Label>Username</Label><input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} /></div>
         <div><Label>Email</Label><input type="email" className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} /></div>
         {email.trim().toLowerCase() !== user.email && (
-          <div><Label>Current password (needed to change your email)</Label><input type="password" className={inputCls} value={emailPw} onChange={(e) => setEmailPw(e.target.value)} autoComplete="current-password" /></div>
+          <div><Label>Current password (needed to change your email)</Label><PasswordInput value={emailPw} onChange={(e) => setEmailPw(e.target.value)} autoComplete="current-password" /></div>
         )}
         {err && <p role="alert" className="text-sm text-red-600">{err}</p>}
         <Button
@@ -49,8 +50,8 @@ export default function Account() {
 
       <section className="space-y-4 rounded-2xl border border-line bg-surface p-6">
         <h2 className="text-[17px] font-semibold">Change password</h2>
-        <div><Label>Current password</Label><input type="password" className={inputCls} value={pw.cur} onChange={(e) => setPw({ ...pw, cur: e.target.value })} autoComplete="current-password" /></div>
-        <div><Label>New password</Label><input type="password" className={inputCls} value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} autoComplete="new-password" /></div>
+        <div><Label>Current password</Label><PasswordInput value={pw.cur} onChange={(e) => setPw({ ...pw, cur: e.target.value })} autoComplete="current-password" /></div>
+        <div><Label>New password</Label><PasswordInput value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} autoComplete="new-password" /></div>
         <Button variant="secondary" disabled={!pw.cur || pw.next.length < 8} onClick={() => run(async () => { await changePassword(pw.cur, pw.next); setPw({ cur: "", next: "" }); }, "Password updated. Other devices were signed out.")}>Update password</Button>
       </section>
 

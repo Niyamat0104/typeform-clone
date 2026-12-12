@@ -1,7 +1,7 @@
 import {
   AlignLeft, Calendar, CalendarClock, ChevronDownCircle, Gauge, Globe, Hash,
   Image as ImageIcon, ListOrdered, ListChecks, Mail, MessageSquare, Phone,
-  PenLine, Scale, SlidersHorizontal, Star, ThumbsUp, Type, Upload, UserRound,
+  MapPin, PenLine, Scale, SlidersHorizontal, Star, ThumbsUp, Type, Upload, UserRound,
   type LucideIcon,
 } from "lucide-react";
 import type { Choice, Field, FieldType } from "./types";
@@ -18,6 +18,7 @@ export interface TypeMeta {
 
 export const TYPES: TypeMeta[] = [
   { type: "contact_info", label: "Contact info", group: "Contact info", color: "#c9588f", icon: UserRound, blurb: "Name, email, phone and company in one go" },
+  { type: "address", label: "Address", group: "Contact info", color: "#c9588f", icon: MapPin, blurb: "Street, city, state, postcode and country" },
   { type: "email", label: "Email", group: "Contact info", color: "#c9588f", icon: Mail, blurb: "Validated email address" },
   { type: "phone", label: "Phone number", group: "Contact info", color: "#c9588f", icon: Phone, blurb: "Phone number input" },
   { type: "website", label: "Website", group: "Contact info", color: "#c9588f", icon: Globe, blurb: "Validated URL" },
@@ -123,6 +124,7 @@ function defaultTitle(t: FieldType): string {
     case "phone": return "What's your phone number?";
     case "website": return "What's your website?";
     case "contact_info": return "Contact details";
+    case "address": return "What's your address?";
     case "short_text": return "Your question here. Recall information with @";
     case "long_text": return "Tell us more";
     case "yes_no": return "Are you interested?";

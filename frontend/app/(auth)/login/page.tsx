@@ -7,6 +7,7 @@ import { ArrowLeft } from "lucide-react";
 import { AuthShell } from "../AuthShell";
 import { SocialButtons } from "@/components/auth/SocialButtons";
 import { Label, inputCls } from "@/components/ui/ui";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { useStore } from "@/lib/store";
 import { useBoot } from "@/lib/useSession";
 import { ApiError } from "@/lib/api";
@@ -59,7 +60,7 @@ export default function Login() {
         </div>
         {step === "password" && (
           <div className="animate-[fadeUp_.3s_ease-out]"><Label>Password</Label>
-            <input ref={pwRef} className={inputCls + " py-3.5"} type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" />
+            <PasswordInput ref={pwRef} className="py-3.5" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" />
             <button type="button" onClick={() => setStep("email")} className="mt-2 flex items-center gap-1 text-[13px] text-ink/60 hover:text-ink"><ArrowLeft size={13} /> Use a different email</button>
           </div>
         )}

@@ -39,9 +39,9 @@ def answer_text(field: dict, v: Any) -> str:
         return "  ".join(f"{i + 1}. {label(str(x))}" for i, x in enumerate(v)) if isinstance(v, list) else ""
     if t == "legal":
         return "Accepted" if v else ""
-    if t in ("contact_info", "scheduler"):
+    if t in ("contact_info", "scheduler", "address"):
         if isinstance(v, dict):
-            return (" · " if t == "contact_info" else " ").join(str(x) for x in v.values() if x)
+            return (" · " if t != "scheduler" else " ").join(str(x) for x in v.values() if x)
         return str(v)
     if t == "file_upload":
         return str(v.get("name", "")) if isinstance(v, dict) else ""
@@ -86,6 +86,11 @@ def validate_completion(content: dict, answers: dict, reached: list[str]) -> dic
                     _err(f"A number answer is below the minimum of {f['min']}")
                 if f.get("max") is not None and n > f["max"]:
                     _err(f"A number answer is above the maximum of {f['max']}")
+            if t == "address" and isinstance(v, dict):
+                if any(len(str(x)) > 200 for x in v.values()):
+                    _err("An address answer is too long")
+                if f.get("required") and not all(v.get(k) for k in ("line1", "city", "zip", "country")):
+                    _err("Please complete the street, city, postcode and country")
             if t == "contact_info" and isinstance(v, dict) and v.get("email") and not EMAIL_RE.match(str(v["email"])):
                 _err("The contact email isn't valid")
     return clean

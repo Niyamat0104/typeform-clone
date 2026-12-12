@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { AuthShell } from "../AuthShell";
 import { SocialButtons } from "@/components/auth/SocialButtons";
 import { Label, inputCls } from "@/components/ui/ui";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Logo } from "@/components/landing/Logo";
 import { useStore } from "@/lib/store";
 import { useBoot } from "@/lib/useSession";
@@ -57,7 +58,7 @@ export default function Signup() {
           <div><Label>Work email</Label><input className={inputCls + " py-3"} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></div>
           <div>
             <Label>Password</Label>
-            <input className={inputCls + " py-3"} type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" placeholder="At least 8 characters" maxLength={128} />
+            <PasswordInput className="py-3" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" placeholder="At least 8 characters" maxLength={128} />
             <p className="mt-1 text-[12px] text-ink/50">Use 8+ characters with at least one letter and one number.</p>
           </div>
           <div><Label>Organization name</Label><input className={inputCls + " py-3"} value={org} onChange={(e) => setOrg(e.target.value)} placeholder="Your company or team" maxLength={100} /></div>
